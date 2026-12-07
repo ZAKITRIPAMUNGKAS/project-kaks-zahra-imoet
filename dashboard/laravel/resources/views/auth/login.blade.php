@@ -35,10 +35,10 @@
       <form method="POST" action="{{ route('login.post') }}" novalidate>
         @csrf
         <div class="field">
-          <label for="email">Email</label>
+          <label for="npp">NPP</label>
           <div class="control">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" autocomplete="username" required @if ($errors->has('email')) aria-invalid="true" aria-describedby="login-errors" @endif>
+            <input id="npp" type="text" inputmode="numeric" name="npp" value="{{ old('npp') }}" placeholder="Masukkan NPP" autocomplete="username" maxlength="20" required @if ($errors->has('npp')) aria-invalid="true" aria-describedby="login-errors" @endif>
           </div>
         </div>
         <div class="field">

@@ -30,21 +30,38 @@ class SecurityFeatureTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_admin_can_provision_an_npp_only_account_and_login_preserves_leading_zero(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]))
+            ->post(route('users.store'), [
+                'name' => 'Operator sintetis', 'npp' => '003218', 'password' => 'demo-test-password',
+                'role' => User::ROLE_OPERATOR,
+            ])->assertSessionHasNoErrors()->assertRedirect(route('users.index'));
+
+        $this->post(route('logout'));
+        $this->from(route('login'))->post(route('login.post'), ['npp' => '3218', 'password' => 'demo-test-password'])
+            ->assertSessionHasErrors('npp');
+        $this->assertGuest();
+        $this->post(route('login.post'), ['npp' => '003218', 'password' => 'demo-test-password'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs(User::where('npp', '003218')->sole());
+    }
+
     public function test_login_throttles_failed_attempts_and_recovers_after_the_wait(): void
     {
-        $user = User::factory()->create(['email' => 'reader@example.test']);
+        $user = User::factory()->create();
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->from(route('login'))->post(route('login.post'), [
-                'email' => strtoupper($user->email),
+                'npp' => $user->npp,
                 'password' => 'wrong-password',
-            ])->assertSessionHasErrors('email');
+            ])->assertSessionHasErrors('npp');
         }
 
-        $credentials = ['email' => $user->email, 'password' => 'password'];
+        $credentials = ['npp' => $user->npp, 'password' => 'password'];
         $this->postJson(route('login.post'), $credentials)
             ->assertTooManyRequests()
-            ->assertJsonValidationErrors('email');
+            ->assertJsonValidationErrors('npp');
         $this->assertGuest();
 
         $this->travel(61)->seconds();
@@ -54,15 +71,15 @@ class SecurityFeatureTest extends TestCase
 
     public function test_login_limits_an_account_across_client_addresses(): void
     {
-        $user = User::factory()->create(['email' => 'reader2@example.test']);
+        $user = User::factory()->create();
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($attempt + 1)])->postJson(route('login.post'), [
-                'email' => strtoupper($user->email), 'password' => 'wrong-password',
-            ])->assertRedirect()->assertSessionHasErrors('email');
+                'npp' => $user->npp, 'password' => 'wrong-password',
+            ])->assertRedirect()->assertSessionHasErrors('npp');
         }
 
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.6'])
-            ->postJson(route('login.post'), ['email' => $user->email, 'password' => 'password'])
+            ->postJson(route('login.post'), ['npp' => $user->npp, 'password' => 'password'])
             ->assertTooManyRequests();
     }
 
@@ -182,12 +199,12 @@ class SecurityFeatureTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]))
             ->post(route('users.store'), [
                 'name' => 'New operator',
-                'email' => 'operator@example.test',
+                'npp' => '004183',
                 'password' => str_repeat('é', 37),
                 'role' => User::ROLE_OPERATOR,
             ])->assertSessionHasErrors('password');
 
-        $this->assertDatabaseMissing('users', ['email' => 'operator@example.test']);
+        $this->assertDatabaseMissing('users', ['npp' => '004183']);
     }
 
     private function makeRekapWorkbook(): UploadedFile

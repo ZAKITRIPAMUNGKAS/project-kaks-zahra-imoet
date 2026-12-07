@@ -18,9 +18,11 @@ class User extends Authenticatable
 
     public const ROLE_READER = 'reader';
 
+    public const NPP_VALIDATION_PATTERN = 'regex:/\A[0-9]{1,20}\z/';
+
     protected $fillable = [
         'name',
-        'email',
+        'npp',
         'password',
         'role',
         'is_active',

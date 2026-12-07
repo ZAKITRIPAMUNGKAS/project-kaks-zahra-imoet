@@ -23,7 +23,7 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'regex:/\A[^\x00]+\z/u'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'npp' => ['required', 'string', User::NPP_VALIDATION_PATTERN, 'unique:users,npp'],
             'password' => ['required', 'string', 'min:8', 'regex:/\A[^\x00]{1,72}\z/'],
             'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_OPERATOR, User::ROLE_READER])],
         ]);
@@ -31,13 +31,13 @@ class UserController extends Controller
         try {
             User::create([
                 'name' => $validated['name'],
-                'email' => $validated['email'],
+                'npp' => $validated['npp'],
                 'password' => $validated['password'],
                 'role' => $validated['role'],
                 'is_active' => true,
             ]);
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['email' => 'Email ini sudah digunakan.']);
+            throw ValidationException::withMessages(['npp' => 'NPP ini sudah digunakan.']);
         }
 
         return redirect()->route('users.index')->with('status', 'Akun pengguna baru berhasil dibuat.');
@@ -55,6 +55,6 @@ class UserController extends Controller
         }
         $user->save();
 
-        return redirect()->route('users.index')->with('status', "Status akun {$user->email} diperbarui.");
+        return redirect()->route('users.index')->with('status', "Status akun {$user->name} diperbarui.");
     }
 }

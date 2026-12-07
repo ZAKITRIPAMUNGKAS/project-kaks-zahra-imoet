@@ -18,7 +18,9 @@ php artisan serap:buat-admin
 php artisan serve --host=127.0.0.1
 ```
 
-Buka `http://127.0.0.1:8000`, masuk dengan email admin yang baru dibuat, lalu kelola operator dan pembaca melalui **Akun**. Aplikasi memuat CSS dari `public/css`; halaman operasional tidak butuh build Node. Login ini memakai akun lokal, bukan SSO BNI.
+Buka `http://127.0.0.1:8000`, masuk dengan NPP admin yang baru dibuat, lalu kelola operator dan pembaca melalui **Akun**. Aplikasi memuat CSS dari `public/css`; halaman operasional tidak butuh build Node. Login ini memakai akun lokal, bukan SSO BNI.
+
+Saat memperbarui instalasi lama, tetapkan NPP yang benar dan unik pada akun lama sebelum membuka akses. Email lama tetap tersimpan, tetapi tidak bisa dipakai untuk masuk. Akun tanpa NPP tidak bisa masuk sampai NPP ditetapkan.
 
 ## Alur penggunaan
 
