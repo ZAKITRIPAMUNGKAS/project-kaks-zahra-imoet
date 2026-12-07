@@ -1,0 +1,103 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="akun" data-width="1920" data-height="1080">
+    <div id="akun-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="akun-pg-main" class="pg" style="opacity:0"><img src="assets/data.png" alt=""><div id="akun-q" class="ov" style="left:815px;top:102px;width:262px;height:36px;border-radius:0px;background:#FFFFFF;"><div class="txt15" style="position:absolute;left:7px;top:9.0px;line-height:18px"><span class="ph" id="akun-q-ph">Cari kode atau nama akun</span><span id="akun-q-tx"><span class="ch" style="display:none">0</span><span class="ch" style="display:none">1</span><span class="ch" style="display:none">.</span><span class="ch" style="display:none">0</span><span class="ch" style="display:none">0</span><span class="ch" style="display:none">1</span></span><span class="caret" id="akun-q-caret"></span></div></div><div id="akun-f" class="focus" style="left:778px;top:98px;width:304px;height:44px"></div><div id="akun-rows" class="ov" style="left:267px;top:335px;width:1240px;height:470px;border-radius:0px;background:#FCFDFE;"></div><div id="akun-r1" class="ov" style="left:267px;top:283px;width:1240px;height:50px;background:rgba(12,111,125,0.07);opacity:0"></div></div><div id="akun-pg-d" class="pg" style="opacity:0"><img src="assets/detail.png" alt=""><div id="akun-hk" class="hl" style="left:1099px;top:183px;width:412px;height:336px"></div></div><div id="akun-pg-bt" class="pg" style="opacity:0"><img src="assets/detail-bt.png" alt=""></div><div id="akun-pg-bl" class="pg" style="opacity:0"><img src="assets/detail-bl.png" alt=""></div>
+        <div id="akun-rip0" class="rip" style="left:940px;top:122px"></div><div id="akun-rip1" class="rip" style="left:450px;top:309px"></div>
+        <div id="akun-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="akun-chip" class="chip"><span class="no">7</span><span class="tt">Telusuri akun</span><span class="of">· langkah 7 dari 7</span></div>
+    <div id="akun-cap0" class="clip cap" data-start="0.50" data-duration="2.10"><div class="cap-in"><span class="n">7.1</span><span class="t">Ketik kode akun di kolom pencarian.</span></div></div><div id="akun-cap1" class="clip cap" data-start="2.60" data-duration="2.50"><div class="cap-in"><span class="n">7.2</span><span class="t">Tabel langsung tersaring. Klik akunnya.</span></div></div><div id="akun-cap2" class="clip cap" data-start="5.10" data-duration="2.60"><div class="cap-in"><span class="n">7.3</span><span class="t">Detail akun: saldo tersedia, tren, dan sumber saldonya.</span></div></div><div id="akun-cap3" class="clip cap" data-start="7.70" data-duration="2.60"><div class="cap-in"><span class="n">7.4</span><span class="t">Di bawahnya: komponen EFS dan riwayat.</span></div></div><div id="akun-cap4" class="clip cap" data-start="10.30" data-duration="5.30"><div class="cap-in"><span class="n">7.5</span><span class="t">Akun BT dan BL memakai susunan yang sama.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#akun-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#akun-pg-main", {"opacity": 1}, 0);
+    tl.set("#akun-rows", {opacity:0}, 0);
+    tl.fromTo("#akun-pg-d", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 4.5);
+    tl.set("#akun-pg-main", {"opacity": 0}, 4.75);
+    tl.fromTo("#akun-pg-bt", {"opacity": 0}, {"opacity": 1, "duration": 0.3, "ease": "power1.out", "immediateRender": false}, 10.3);
+    tl.set("#akun-pg-d", {"opacity": 0}, 10.6);
+    tl.fromTo("#akun-pg-bl", {"opacity": 0}, {"opacity": 1, "duration": 0.3, "ease": "power1.out", "immediateRender": false}, 12.6);
+    tl.set("#akun-pg-bt", {"opacity": 0}, 12.9);
+    tl.to("#akun-cam", {"x": -783.8, "y": 0, "scale": 1.5, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.to("#akun-cur", {"scale": 0.667, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.set("#akun-cur", {"x": 1100, "y": 300, "scale": 0.667}, 0);
+    tl.to("#akun-cur", {"opacity": 1, "duration": 0.25}, 0.6);
+    tl.to("#akun-cur", {"x": 940, "y": 122, "duration": 0.7, "ease": "power3.inOut"}, 0.7);
+    tl.to("#akun-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 1.4);
+    tl.to("#akun-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 1.5);
+    tl.fromTo("#akun-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 1.4);
+    tl.fromTo("#akun-f", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 1.4);
+    tl.set("#akun-q-ph", {"display": "none"}, 1.5999999999999999);
+    tl.set("#akun-q-tx .ch:nth-child(1)", {"display": "inline"}, 1.65);
+    tl.set("#akun-q-tx .ch:nth-child(2)", {"display": "inline"}, 1.75);
+    tl.set("#akun-q-tx .ch:nth-child(3)", {"display": "inline"}, 1.85);
+    tl.set("#akun-q-tx .ch:nth-child(4)", {"display": "inline"}, 1.95);
+    tl.set("#akun-q-tx .ch:nth-child(5)", {"display": "inline"}, 2.05);
+    tl.set("#akun-q-tx .ch:nth-child(6)", {"display": "inline"}, 2.15);
+    tl.fromTo("#akun-q-caret", {"opacity": 1}, {"opacity": 0, "duration": 0.5, "ease": "steps(1)", "repeat": 1, "yoyo": true, "immediateRender": false}, 1.45);
+    tl.set("#akun-q-caret", {"opacity": 0}, 2.6);
+    tl.fromTo("#akun-rows", {"opacity": 0}, {"opacity": 1, "duration": 0.3, "ease": "power2.out", "immediateRender": false}, 2.35);
+    tl.to("#akun-cam", {"x": -370.0, "y": -37.5, "scale": 1.4, "duration": 0.9, "ease": "power2.inOut"}, 2.6);
+    tl.to("#akun-cur", {"scale": 0.714, "duration": 0.9, "ease": "power2.inOut"}, 2.6);
+    tl.to("#akun-cur", {"x": 450, "y": 309, "duration": 0.8, "ease": "power3.inOut"}, 2.8);
+    tl.fromTo("#akun-r1", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 3.3999999999999995);
+    tl.to("#akun-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 3.8);
+    tl.to("#akun-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 3.9);
+    tl.fromTo("#akun-rip1", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 3.8);
+    tl.to("#akun-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 0.6, "ease": "power2.inOut"}, 4.4);
+    tl.to("#akun-cur", {"scale": 1.0, "duration": 0.6, "ease": "power2.inOut"}, 4.4);
+    tl.to("#akun-cur", {"opacity": 0, "duration": 0.2}, 4.4);
+    tl.to("#akun-cam", {"x": -960.0, "y": -118.1, "scale": 1.5, "duration": 1.1, "ease": "power2.inOut"}, 5.1);
+    tl.to("#akun-cur", {"scale": 0.667, "duration": 1.1, "ease": "power2.inOut"}, 5.1);
+    tl.fromTo("#akun-hk", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 6.0);
+    tl.to("#akun-hk", {"opacity": 0, "duration": 0.2}, 7.4);
+    tl.to("#akun-cam", {"x": -384.0, "y": -456.0, "scale": 1.2, "duration": 1.1, "ease": "power2.inOut"}, 7.5);
+    tl.to("#akun-cur", {"scale": 0.833, "duration": 1.1, "ease": "power2.inOut"}, 7.5);
+    tl.to("#akun-cam", {"x": -177.5, "y": 0, "scale": 1.3, "duration": 0.9, "ease": "power2.inOut"}, 10.1);
+    tl.to("#akun-cur", {"scale": 0.769, "duration": 0.9, "ease": "power2.inOut"}, 10.1);
+    tl.to("#akun-cam", {"x": -234.4, "y": 0, "scale": 1.365, "duration": 3.2, "ease": "none"}, 11.0);
+    tl.to("#akun-cur", {"scale": 0.733, "duration": 3.2, "ease": "none"}, 11.0);
+    tl.to("#akun-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 14.3);
+    tl.to("#akun-cur", {"scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 14.3);
+    tl.fromTo("#akun-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.50);
+    tl.fromTo("#akun-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.60);
+    tl.fromTo("#akun-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 5.10);
+    tl.fromTo("#akun-cap3 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 7.70);
+    tl.fromTo("#akun-cap4 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 10.30);
+    tl.fromTo("#akun-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["akun"] = tl;
+  </script>
+</template>

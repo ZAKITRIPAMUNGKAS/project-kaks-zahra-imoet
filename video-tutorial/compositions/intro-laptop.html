@@ -1,0 +1,379 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #00262c;
+      font-family: Inter, sans-serif;
+    }
+
+    #il-stage {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 51% 62%, transparent 28%, #00171e9e 100%),
+        radial-gradient(ellipse at 50% 101%, #0e7281, transparent 57%),
+        linear-gradient(155deg, #00262c 8%, #003841 80%);
+    }
+
+    #il-shadow {
+      position: absolute;
+      left: 393px;
+      top: 872px;
+      width: 1060px;
+      height: 208px;
+      background:
+        radial-gradient(ellipse 467px 53px at 48% 66%, #001318d9 20%, #00191c75 62%, transparent),
+        radial-gradient(ellipse 501px 97px at 52% 61%, #0b576570, transparent);
+    }
+
+    #il-heading {
+      position: absolute;
+      z-index: 1;
+      top: 96px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    #il-brand { width: 200px; height: 60px; }
+
+    #il-title {
+      margin: 19px 0 5px;
+      color: #fff;
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    #il-subtitle {
+      margin: 0;
+      color: #d6eef2;
+      font-size: 36px;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    #il-perspective {
+      position: absolute;
+      inset: 0;
+      perspective: 1750px;
+    }
+
+    #il-camera {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    #il-rig {
+      position: absolute;
+      left: 960px;
+      top: 797px;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    #il-base,
+    #il-lid {
+      position: absolute;
+      left: -384px;
+      width: 768px;
+      height: 442px;
+      transform-style: preserve-3d;
+    }
+
+    #il-base {
+      top: 0;
+      transform-origin: 50% 0;
+      transform: rotateX(72deg);
+    }
+
+    #il-deck {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #e0ebef;
+      border-radius: 12px 12px 19px 19px;
+      background: linear-gradient(114deg, #9aabb2, #dce5e7 30%, #bac8cc 62%, #83949d);
+      box-shadow: inset 0 -3px 3px #43576166;
+    }
+
+    #il-edge {
+      position: absolute;
+      bottom: 0;
+      left: 1px;
+      right: 1px;
+      height: 13px;
+      border-radius: 3px 3px 15px 15px;
+      transform-origin: 50% 100%;
+      transform: rotateX(90deg);
+      background: linear-gradient(180deg, #374650, #80939e 60%, #e7eff2);
+    }
+
+    #il-edge::after {
+      position: absolute;
+      content: "";
+      left: calc(50% - 45px);
+      bottom: 0;
+      width: 90px;
+      height: 6px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(#53646d, #283c45);
+    }
+
+    #il-hinge {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      top: 4px;
+      height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(#18262e, #46545b 42%, #151e24);
+    }
+
+    #il-keys {
+      position: absolute;
+      left: 76px;
+      right: 76px;
+      top: 49px;
+      height: 194px;
+      display: grid;
+      grid-template-rows: 0.66fr repeat(5, 1fr);
+      gap: 5px;
+      padding: 8px;
+      border-radius: 9px;
+      background: #65757e;
+      box-shadow: inset 0 2px 5px #30424caa;
+    }
+
+    #il-keys .il-key-row { display: flex; gap: 5px; }
+
+    #il-keys .il-key {
+      flex: var(--il-key-width, 1) 1 0;
+      min-width: 0;
+      border-radius: 4px;
+      background:
+        linear-gradient(#a1aaad80, #a1aaad80) 7px 6px / 4px 2px no-repeat,
+        linear-gradient(#26333b, #131e25);
+      box-shadow: 0 1px 1px #071316, inset 0 1px #d0dce036;
+    }
+
+    #il-trackpad {
+      position: absolute;
+      left: 249px;
+      top: 276px;
+      width: 268px;
+      height: 132px;
+      border: 1px solid #60768192;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #bdcbd0, #a5b7c0);
+      box-shadow: inset 0 1px 1px #ecf4f795, 0 1px 1px #e8f1f9af;
+    }
+
+    #il-lid {
+      top: -442px;
+      transform-origin: 50% 100%;
+    }
+
+    #il-cover,
+    #il-panel {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      backface-visibility: hidden;
+    }
+
+    #il-cover {
+      border: 1px solid #e5eef0;
+      background: linear-gradient(131deg, #f3f7f8, #cbd7dd 35%, #9cadb5 75%, #72858e);
+      box-shadow: inset 0 0 0 2px #f1f9fc61, inset 0 -5px 8px #4e626b55;
+      transform: rotateY(180deg) translateZ(8px);
+    }
+
+    #il-panel {
+      border: 1px solid #91a3ad;
+      background: linear-gradient(139deg, #252e34, #10171b 62%, #0b1215);
+      box-shadow: inset 0 0 0 2px #070b0e;
+    }
+
+    #il-panel::after {
+      position: absolute;
+      content: "";
+      top: 5px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #576874;
+    }
+
+    #il-display {
+      position: absolute;
+      left: 11px;
+      top: 10px;
+      width: 744px;
+      height: 418.5px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: linear-gradient(140deg, #121d23, #06090d 73%);
+    }
+
+    #il-splash {
+      position: absolute;
+      inset: 0;
+      background: #003841 url("assets/bni-putih.svg") center / 132px auto no-repeat;
+      opacity: 0;
+    }
+
+    #il-screen-login {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      opacity: 0;
+    }
+
+    #il-flat-login {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1280px;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="intro-laptop" data-width="1920" data-height="1080">
+    <div id="il-stage"></div>
+    <div id="il-shadow"></div>
+    <header id="il-heading" data-layout-allow-overlap>
+      <img id="il-brand" src="assets/bni-putih.svg" alt="BNI">
+      <h1 id="il-title">Cara memakai Serap</h1>
+      <p id="il-subtitle">Pantau sisa anggaran BK, BT, dan BL</p>
+    </header>
+    <div id="il-perspective" aria-hidden="true" data-layout-allow-overlap data-layout-allow-overflow>
+      <div id="il-camera">
+        <div id="il-rig">
+          <div id="il-base">
+            <div id="il-deck"></div>
+            <div id="il-edge"></div>
+            <div id="il-hinge"></div>
+            <div id="il-keys"></div>
+            <div id="il-trackpad"></div>
+          </div>
+          <div id="il-lid">
+            <div id="il-cover"></div>
+            <div id="il-panel">
+              <div id="il-display">
+                <div id="il-splash"></div>
+                <img id="il-screen-login" src="assets/login-empty.png" alt="">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <img id="il-flat-login" class="clip" src="assets/login-empty.png" alt="" data-start="6" data-duration="1" data-layout-allow-overflow>
+  </div>
+
+  <script>
+    (() => {
+      const keyboard = document.querySelector("#il-keys");
+      const keyRows = [
+        [1.15, ...Array(12).fill(1), 1.5],
+        [...Array(13).fill(1), 1.65],
+        [1.45, ...Array(12).fill(1), 1.2],
+        [1.7, ...Array(11).fill(1), 1.95],
+        [2.15, ...Array(10).fill(1), 2.5],
+        [1, 1, 1, 1.35, 5.3, 1.35, 1, 1, 1, 1],
+      ];
+
+      for (const widths of keyRows) {
+        const row = document.createElement("div");
+        row.className = "il-key-row";
+        for (const width of widths) {
+          const key = document.createElement("span");
+          key.className = "il-key";
+          key.style.setProperty("--il-key-width", width);
+          row.append(key);
+        }
+        keyboard.append(row);
+      }
+
+      const lidOpen = 1.4;
+      const screenOn = 2.03;
+      const lidSettled = 3;
+      const pushIn = 4.4;
+      const dissolveStart = 6;
+      const dissolveEnd = 6.4;
+      const fullFrame = { x: 0, y: -40.25 * (1920 / 744), scale: 1920 / 744 };
+      const wide = { x: 0, y: -8, scale: 0.9 };
+      const drifted = { x: -10, y: -14, scale: 0.98 };
+      const tl = gsap.timeline({ paused: true });
+
+      // The lid and deck begin parallel, sharing the hinge along the back edge.
+      tl.fromTo("#il-lid", { rotationX: -108 }, {
+        rotationX: 11.5, duration: 1.24, ease: "power3.out",
+      }, lidOpen);
+      tl.fromTo("#il-lid", { rotationX: 11.5 }, {
+        rotationX: 9, duration: lidSettled - 2.64, ease: "sine.inOut", immediateRender: false,
+      }, 2.64);
+
+      tl.fromTo("#il-brand", { opacity: 0.72, y: 15 }, {
+        opacity: 1, y: 0, duration: 0.68, ease: "power3.out",
+      }, 0);
+      tl.fromTo("#il-title, #il-subtitle", { opacity: 0, y: 20 }, {
+        opacity: 1, y: 0, duration: 0.65, stagger: 0.13, ease: "power3.out",
+      }, 0.19);
+      tl.fromTo("#il-heading", { opacity: 1, y: 0 }, {
+        opacity: 0, y: -29, duration: 1.2, ease: "power2.inOut", immediateRender: false,
+      }, 3.2);
+
+      tl.fromTo("#il-splash", { opacity: 0 }, {
+        opacity: 1, duration: 0.18, ease: "sine.out",
+      }, screenOn);
+      tl.fromTo("#il-screen-login", { opacity: 0 }, {
+        opacity: 1, duration: 0.33, ease: "sine.inOut",
+      }, 2.52);
+
+      tl.fromTo("#il-rig", { rotationY: -14 }, {
+        rotationY: -11, duration: 3, ease: "sine.inOut",
+      }, 0);
+      tl.fromTo("#il-rig", { rotationY: -11 }, {
+        rotationY: -4, duration: pushIn - lidSettled, ease: "sine.inOut", immediateRender: false,
+      }, lidSettled);
+      tl.fromTo("#il-camera", wide, {
+        ...drifted, duration: pushIn - lidSettled, ease: "sine.inOut",
+      }, lidSettled);
+
+      // Match the projected screen to the flat 1920 × 1080 crop before the hold.
+      const pushDuration = dissolveEnd - pushIn;
+      tl.fromTo("#il-camera", drifted, {
+        ...fullFrame, duration: pushDuration, ease: "power2.inOut", immediateRender: false,
+      }, pushIn);
+      tl.fromTo("#il-rig", { rotationY: -4 }, {
+        rotationY: 0, duration: dissolveStart - pushIn, ease: "power2.inOut", immediateRender: false,
+      }, pushIn);
+      tl.fromTo("#il-lid", { rotationX: 9 }, {
+        rotationX: 0, duration: dissolveStart - pushIn, ease: "power2.inOut", immediateRender: false,
+      }, pushIn);
+      tl.fromTo("#il-flat-login", { opacity: 0 }, {
+        opacity: 1, duration: dissolveEnd - dissolveStart, ease: "sine.inOut",
+      }, dissolveStart);
+      tl.set("#il-perspective", { visibility: "hidden" }, dissolveEnd);
+      tl.set("#il-flat-login", { opacity: 1 }, 7);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intro-laptop"] = tl;
+    })();
+  </script>
+</template>

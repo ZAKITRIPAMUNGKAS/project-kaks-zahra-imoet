@@ -1,0 +1,83 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="tinjau" data-width="1920" data-height="1080">
+    <div id="tinjau-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="tinjau-pg-main" class="pg" style="opacity:0"><img src="assets/tinjau.png" alt=""><div id="tinjau-cb" class="ov" style="left:305px;top:712px;width:24px;height:24px;border-radius:6px;background:#FFFFFF;border:1.5px solid #9FB3BB"></div><div id="tinjau-cbpop" class="ov" style="left:301px;top:708px;width:32px;height:32px;border-radius:9px;border:2px solid #0C6F7D;opacity:0"></div><div id="tinjau-pub" class="ov" style="left:1328px;top:920px;width:160px;height:40px;border-radius:12px;background:#F7CFA6;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600">Terbitkan v02</div></div><div id="tinjau-busy" class="ov" style="left:1328px;top:920px;width:160px;height:40px;border-radius:12px;background:#D96E05;opacity:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600"><span class="spin" id="tinjau-spin"></span>Menerbitkan…</div></div><div id="tinjau-pg-next" class="pg" style="opacity:0"><img src="assets/riwayat.png" alt=""></div>
+        <div id="tinjau-toast" class="ov" style="left:1130px;top:80px;width:380px;height:84px;border-radius:16px;background:#FFFFFF;border:1px solid #DCE5E9;box-shadow:0 22px 50px rgba(8,30,36,0.22);opacity:0;z-index:45"><div class="ov" style="left:18px;top:22px;width:40px;height:40px;border-radius:20px;background:#E6F4E9"><svg viewBox="0 0 16 12" style="position:absolute;left:12px;top:14px;width:16px;height:12px"><path d="M1 6l4.5 4.5L15 1" fill="none" stroke="#176B33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ov" style="left:74px;top:18px;font-size:17px;font-weight:700;color:#101B29;white-space:nowrap">v02 BK November 2026 terbit</div><div class="ov" style="left:74px;top:46px;font-size:14px;font-weight:500;color:#3D5362;white-space:nowrap">v01 tetap tersimpan di Riwayat.</div></div><div id="tinjau-rip0" class="rip" style="left:318px;top:726px"></div><div id="tinjau-rip1" class="rip" style="left:1408px;top:942px"></div>
+        <div id="tinjau-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="tinjau-chip" class="chip"><span class="no">5</span><span class="tt">Tinjau dan terbitkan</span><span class="of">· langkah 5 dari 7</span></div>
+    <div id="tinjau-cap0" class="clip cap" data-start="0.50" data-duration="3.30"><div class="cap-in"><span class="n">5.1</span><span class="t">Bandingkan saldo induk dengan jumlah rinciannya. Selisihnya −Rp 10 juta.</span></div></div><div id="tinjau-cap1" class="clip cap" data-start="3.80" data-duration="2.40"><div class="cap-in"><span class="n">5.2</span><span class="t">Centang pernyataan bahwa selisih sudah Anda periksa.</span></div></div><div id="tinjau-cap2" class="clip cap" data-start="6.20" data-duration="2.70"><div class="cap-in"><span class="n">5.3</span><span class="t">Tombol Terbitkan kini aktif. Klik untuk menerbitkan versi baru.</span></div></div><div id="tinjau-cap3" class="clip cap" data-start="8.90" data-duration="3.30"><div class="cap-in"><span class="n">5.4</span><span class="t">Selesai. Versi baru langsung aktif, versi lama tetap tersimpan.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#tinjau-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#tinjau-pg-main", {"opacity": 1}, 0);
+    tl.fromTo("#tinjau-pg-next", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 11.7);
+    tl.set("#tinjau-pg-main", {"opacity": 0}, 11.95);
+    tl.to("#tinjau-cam", {"x": -1056.0, "y": -221.4, "scale": 1.55, "duration": 1.2, "ease": "power2.inOut"}, 0.3);
+    tl.to("#tinjau-cur", {"scale": 0.645, "duration": 1.2, "ease": "power2.inOut"}, 0.3);
+    tl.to("#tinjau-cam", {"x": -372.5, "y": -584.0, "scale": 1.3, "duration": 1.0, "ease": "power2.inOut"}, 3.6);
+    tl.to("#tinjau-cur", {"scale": 0.769, "duration": 1.0, "ease": "power2.inOut"}, 3.6);
+    tl.set("#tinjau-cur", {"x": 700, "y": 820, "scale": 0.769}, 0);
+    tl.to("#tinjau-cur", {"opacity": 1, "duration": 0.25}, 4.0);
+    tl.to("#tinjau-cur", {"x": 318, "y": 726, "duration": 0.8, "ease": "power3.inOut"}, 4.0);
+    tl.to("#tinjau-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 4.8999999999999995);
+    tl.to("#tinjau-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 5.0);
+    tl.fromTo("#tinjau-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 4.8999999999999995);
+    tl.to("#tinjau-cb", {"opacity": 0, "duration": 0.12}, 4.92);
+    tl.fromTo("#tinjau-cbpop", {"opacity": 0.9, "scale": 0.7}, {"opacity": 0, "scale": 1.4, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 4.92);
+    tl.to("#tinjau-pub", {"opacity": 0, "duration": 0.3}, 5.1499999999999995);
+    tl.to("#tinjau-cam", {"x": -768.0, "y": -712.0, "scale": 1.4, "duration": 1.0, "ease": "power2.inOut"}, 6.0);
+    tl.to("#tinjau-cur", {"scale": 0.714, "duration": 1.0, "ease": "power2.inOut"}, 6.0);
+    tl.to("#tinjau-cur", {"x": 1408, "y": 942, "duration": 0.9, "ease": "power3.inOut"}, 6.3);
+    tl.to("#tinjau-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 7.3);
+    tl.to("#tinjau-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 7.4);
+    tl.fromTo("#tinjau-rip1", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 7.3);
+    tl.fromTo("#tinjau-busy", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 7.3500000000000005);
+    tl.fromTo("#tinjau-spin", {"rotation": 0}, {"rotation": 540, "duration": 1.2, "ease": "none", "immediateRender": false}, 7.3500000000000005);
+    tl.to("#tinjau-cam", {"x": -480.0, "y": 0, "scale": 1.25, "duration": 1.0, "ease": "power2.inOut"}, 8.2);
+    tl.to("#tinjau-cur", {"scale": 0.8, "duration": 1.0, "ease": "power2.inOut"}, 8.2);
+    tl.fromTo("#tinjau-toast", {"opacity": 0, "y": -16}, {"opacity": 1, "y": 0, "duration": 0.35, "ease": "power2.out", "immediateRender": false}, 8.9);
+    tl.to("#tinjau-cur", {"opacity": 0, "duration": 0.3}, 8.4);
+    tl.to("#tinjau-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 10.6);
+    tl.to("#tinjau-cur", {"scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 10.6);
+    tl.fromTo("#tinjau-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.50);
+    tl.fromTo("#tinjau-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.80);
+    tl.fromTo("#tinjau-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 6.20);
+    tl.fromTo("#tinjau-cap3 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 8.90);
+    tl.fromTo("#tinjau-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["tinjau"] = tl;
+  </script>
+</template>

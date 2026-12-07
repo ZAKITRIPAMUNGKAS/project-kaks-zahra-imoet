@@ -1,0 +1,101 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="riwayat" data-width="1920" data-height="1080">
+    <div id="riwayat-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="riwayat-pg-main" class="pg" style="opacity:0"><img src="assets/riwayat.png" alt=""><div id="riwayat-row0" class="ov" style="left:267px;top:283px;width:1240px;height:54px;background:rgba(12,111,125,0.07);opacity:0"></div><div id="riwayat-row1" class="ov" style="left:267px;top:339px;width:1240px;height:54px;background:rgba(12,111,125,0.07);opacity:0"></div><div id="riwayat-row2" class="ov" style="left:267px;top:395px;width:1240px;height:54px;background:rgba(12,111,125,0.07);opacity:0"></div><div id="riwayat-row3" class="ov" style="left:267px;top:451px;width:1240px;height:54px;background:rgba(12,111,125,0.07);opacity:0"></div><div id="riwayat-tip" class="ov" style="left:1382px;top:256px;padding:7px 12px;border-radius:8px;background:#101B29;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;opacity:0">Hapus draf</div></div><div id="riwayat-pg-dlg" class="pg" style="opacity:0"><img src="assets/hapus.png" alt=""><div id="riwayat-batal" class="ov" style="left:740px;top:630px;width:100px;height:40px;border-radius:12px;background:rgba(16,27,41,0.06);opacity:0"></div></div><div id="riwayat-pg-next" class="pg" style="opacity:0"><img src="assets/data.png" alt=""></div>
+        <div id="riwayat-rip0" class="rip" style="left:1434px;top:312px"></div><div id="riwayat-rip1" class="rip" style="left:790px;top:650px"></div><div id="riwayat-rip2" class="rip" style="left:120px;top:276px"></div>
+        <div id="riwayat-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="riwayat-chip" class="chip"><span class="no">6</span><span class="tt">Kelola riwayat versi</span><span class="of">· langkah 6 dari 7</span></div>
+    <div id="riwayat-cap0" class="clip cap" data-start="0.50" data-duration="3.00"><div class="cap-in"><span class="n">6.1</span><span class="t">Semua versi saldo tercatat di Riwayat, lengkap dengan statusnya.</span></div></div><div id="riwayat-cap1" class="clip cap" data-start="3.50" data-duration="2.10"><div class="cap-in"><span class="n">6.2</span><span class="t">Draf tak terpakai bisa dihapus.</span></div></div><div id="riwayat-cap2" class="clip cap" data-start="5.60" data-duration="3.80"><div class="cap-in"><span class="n">6.3</span><span class="t">Serap selalu meminta konfirmasi. Hapus draf, atau Batal untuk kembali.</span></div></div><div id="riwayat-cap3" class="clip cap" data-start="9.40" data-duration="2.00"><div class="cap-in"><span class="n">6.4</span><span class="t">Lalu buka Data saldo.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#riwayat-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#riwayat-pg-main", {"opacity": 1}, 0);
+    tl.fromTo("#riwayat-pg-dlg", {"opacity": 0}, {"opacity": 1, "duration": 0.2, "ease": "power1.out", "immediateRender": false}, 5.4);
+    tl.set("#riwayat-pg-main", {"opacity": 0}, 5.6);
+    tl.fromTo("#riwayat-pg-next", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 10.9);
+    tl.set("#riwayat-pg-dlg", {"opacity": 0}, 11.15);
+    tl.to("#riwayat-cam", {"x": -427.5, "y": -116.2, "scale": 1.25, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.to("#riwayat-cur", {"scale": 0.8, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.set("#riwayat-cur", {"x": 900, "y": 560, "scale": 0.8}, 0);
+    tl.to("#riwayat-cur", {"opacity": 1, "duration": 0.25}, 0.8);
+    tl.to("#riwayat-cur", {"x": 760, "y": 310, "duration": 0.4, "ease": "power3.inOut"}, 1.0);
+    tl.fromTo("#riwayat-row0", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 1.2);
+    tl.to("#riwayat-row0", {"opacity": 0, "duration": 0.12}, 1.6);
+    tl.to("#riwayat-cur", {"x": 760, "y": 366, "duration": 0.4, "ease": "power3.inOut"}, 1.5);
+    tl.fromTo("#riwayat-row1", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 1.7);
+    tl.to("#riwayat-row1", {"opacity": 0, "duration": 0.12}, 2.1);
+    tl.to("#riwayat-cur", {"x": 760, "y": 422, "duration": 0.4, "ease": "power3.inOut"}, 2.0);
+    tl.fromTo("#riwayat-row2", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 2.2);
+    tl.to("#riwayat-row2", {"opacity": 0, "duration": 0.12}, 2.6);
+    tl.to("#riwayat-cur", {"x": 760, "y": 478, "duration": 0.4, "ease": "power3.inOut"}, 2.5);
+    tl.fromTo("#riwayat-row3", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 2.7);
+    tl.to("#riwayat-row3", {"opacity": 0, "duration": 0.12}, 3.1);
+    tl.to("#riwayat-cam", {"x": -1152.0, "y": -120.0, "scale": 1.6, "duration": 1.0, "ease": "power2.inOut"}, 3.4);
+    tl.to("#riwayat-cur", {"scale": 0.625, "duration": 1.0, "ease": "power2.inOut"}, 3.4);
+    tl.to("#riwayat-cur", {"x": 1434, "y": 312, "duration": 0.9, "ease": "power3.inOut"}, 3.6);
+    tl.fromTo("#riwayat-row0", {"opacity": 0}, {"opacity": 1, "duration": 0.15, "ease": "power2.out", "immediateRender": false}, 4.5);
+    tl.fromTo("#riwayat-tip", {"opacity": 0, "y": 6}, {"opacity": 1, "y": 0, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 4.6);
+    tl.to("#riwayat-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 5.1);
+    tl.to("#riwayat-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 5.2);
+    tl.fromTo("#riwayat-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 5.1);
+    tl.to("#riwayat-tip", {"opacity": 0, "duration": 0.1}, 5.15);
+    tl.to("#riwayat-cam", {"x": -288.0, "y": -259.5, "scale": 1.3, "duration": 0.9, "ease": "power2.inOut"}, 5.3);
+    tl.to("#riwayat-cur", {"scale": 0.769, "duration": 0.9, "ease": "power2.inOut"}, 5.3);
+    tl.to("#riwayat-cam", {"x": -350.4, "y": -299.5, "scale": 1.365, "duration": 3.0, "ease": "none"}, 6.2);
+    tl.to("#riwayat-cur", {"scale": 0.733, "duration": 3.0, "ease": "none"}, 6.2);
+    tl.to("#riwayat-cur", {"x": 915, "y": 650, "duration": 0.8, "ease": "power3.inOut"}, 5.9);
+    tl.to("#riwayat-cur", {"x": 790, "y": 650, "duration": 0.6, "ease": "power3.inOut"}, 7.4);
+    tl.fromTo("#riwayat-batal", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 8.0);
+    tl.to("#riwayat-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 8.3);
+    tl.to("#riwayat-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 8.4);
+    tl.fromTo("#riwayat-rip1", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 8.3);
+    tl.set("#riwayat-pg-main", {opacity:1}, 9.2);
+    tl.to("#riwayat-pg-dlg", {"opacity": 0, "duration": 0.2}, 9.2);
+    tl.to("#riwayat-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 9.3);
+    tl.to("#riwayat-cur", {"scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 9.3);
+    tl.to("#riwayat-cur", {"x": 120, "y": 276, "duration": 1.0, "ease": "power3.inOut"}, 9.5);
+    tl.to("#riwayat-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 10.7);
+    tl.to("#riwayat-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 10.8);
+    tl.fromTo("#riwayat-rip2", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 10.7);
+    tl.fromTo("#riwayat-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.50);
+    tl.fromTo("#riwayat-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.50);
+    tl.fromTo("#riwayat-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 5.60);
+    tl.fromTo("#riwayat-cap3 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 9.40);
+    tl.fromTo("#riwayat-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["riwayat"] = tl;
+  </script>
+</template>

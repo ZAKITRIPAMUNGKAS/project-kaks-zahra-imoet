@@ -1,0 +1,86 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="validasi" data-width="1920" data-height="1080">
+    <div id="validasi-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="validasi-pg-main" class="pg" style="opacity:0"><img src="assets/validasi.png" alt=""><div id="validasi-baca" class="ov" style="left:286px;top:306px;width:60px;height:40px;border-radius:0px;background:#FCFDFE;"><div id="validasi-baca-n" style="position:absolute;left:0;top:2px;font-size:30px;font-weight:700;color:#101B29">0</div></div><div id="validasi-valid" class="ov" style="left:602px;top:306px;width:60px;height:40px;border-radius:0px;background:#FCFDFE;"><div id="validasi-valid-n" style="position:absolute;left:0;top:2px;font-size:30px;font-weight:700;color:#176B33">0</div></div><div id="validasi-warn" class="ov" style="left:918px;top:306px;width:60px;height:40px;border-radius:0px;background:#FCFDFE;"><div id="validasi-warn-n" style="position:absolute;left:0;top:2px;font-size:30px;font-weight:700;color:#8A4B08">0</div></div><div id="validasi-note" class="ov" style="left:262px;top:372px;width:1250px;height:76px;border-radius:0px;background:#F2F7FA;"></div><div id="validasi-rows" class="ov" style="left:267px;top:503px;width:1240px;height:354px;border-radius:0px;background:#FCFDFE;transform-origin:50% 100%"></div><div id="validasi-scan" class="ov" style="left:267px;top:503px;width:1240px;height:3px;background:#0C6F7D;box-shadow:0 0 12px rgba(12,111,125,0.6);opacity:0"></div><div id="validasi-hlrow" class="hl" style="left:262px;top:748px;width:1250px;height:58px"></div><div id="validasi-next" class="ov" style="left:1306px;top:920px;width:182px;height:40px;border-radius:12px;background:#BFD3D8;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600">Memvalidasi…</div></div></div><div id="validasi-pg-next" class="pg" style="opacity:0"><img src="assets/tinjau.png" alt=""></div>
+        <div id="validasi-rip0" class="rip" style="left:1397px;top:942px"></div>
+        <div id="validasi-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="validasi-chip" class="chip"><span class="no">4</span><span class="tt">Periksa validasi</span><span class="of">· langkah 4 dari 7</span></div>
+    <div id="validasi-cap0" class="clip cap" data-start="0.50" data-duration="3.50"><div class="cap-in"><span class="n">4.1</span><span class="t">Serap memeriksa setiap baris: format, kolom, dan kode rekap.</span></div></div><div id="validasi-cap1" class="clip cap" data-start="4.00" data-duration="3.20"><div class="cap-in"><span class="n">4.2</span><span class="t">Satu peringatan: saldo induk 01 berbeda dari jumlah rinciannya.</span></div></div><div id="validasi-cap2" class="clip cap" data-start="7.20" data-duration="3.80"><div class="cap-in"><span class="n">4.3</span><span class="t">Tidak ada galat. Klik Lanjut ke tinjauan.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#validasi-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#validasi-pg-main", {"opacity": 1}, 0);
+    tl.fromTo("#validasi-pg-next", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 10.5);
+    tl.set("#validasi-pg-main", {"opacity": 0}, 10.75);
+    tl.to("#validasi-cam", {"x": -372.0, "y": -240.0, "scale": 1.2, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.to("#validasi-cur", {"scale": 0.833, "duration": 1.1, "ease": "power2.inOut"}, 0.3);
+    tl.fromTo("#validasi-scan", {"opacity": 0}, {"opacity": 1, "duration": 0.15, "ease": "power2.out", "immediateRender": false}, 0.9);
+    tl.to("#validasi-rows", {"scaleY": 0, "duration": 2.6, "ease": "none"}, 0.9);
+    tl.to("#validasi-scan", {"y": 354, "duration": 2.6, "ease": "none"}, 0.9);
+    tl.to("#validasi-scan", {"opacity": 0, "duration": 0.2}, 3.5);
+    const vc_baca = {v:0}; tl.fromTo(vc_baca, {v:0}, {v:24, duration:2.6, ease:"none", immediateRender:false, onUpdate:() => { document.querySelector("#validasi-baca-n").textContent = Math.round(vc_baca.v); }}, 0.9);
+    tl.set("#validasi-baca-n", {textContent:"0"}, 0);
+    const vc_valid = {v:0}; tl.fromTo(vc_valid, {v:0}, {v:23, duration:2.6, ease:"none", immediateRender:false, onUpdate:() => { document.querySelector("#validasi-valid-n").textContent = Math.round(vc_valid.v); }}, 0.9);
+    tl.set("#validasi-valid-n", {textContent:"0"}, 0);
+    const vc_warn = {v:0}; tl.fromTo(vc_warn, {v:0}, {v:1, duration:2.6, ease:"none", immediateRender:false, onUpdate:() => { document.querySelector("#validasi-warn-n").textContent = Math.round(vc_warn.v); }}, 0.9);
+    tl.set("#validasi-warn-n", {textContent:"0"}, 0);
+    tl.to("#validasi-cam", {"x": -538.5, "y": -253.1, "scale": 1.35, "duration": 1.0, "ease": "power2.inOut"}, 3.7);
+    tl.to("#validasi-cur", {"scale": 0.741, "duration": 1.0, "ease": "power2.inOut"}, 3.7);
+    tl.to("#validasi-note", {"opacity": 0, "duration": 0.3}, 3.9);
+    tl.fromTo("#validasi-hlrow", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 4.6);
+    tl.to("#validasi-cam", {"x": -538.5, "y": -540.0, "scale": 1.35, "duration": 1.0, "ease": "power2.inOut"}, 4.8);
+    tl.to("#validasi-cur", {"scale": 0.741, "duration": 1.0, "ease": "power2.inOut"}, 4.8);
+    tl.to("#validasi-hlrow", {"opacity": 0, "duration": 0.2}, 7.0);
+    tl.to("#validasi-next", {"opacity": 0, "duration": 0.3}, 6.9);
+    tl.to("#validasi-cam", {"x": -672.0, "y": -648.0, "scale": 1.35, "duration": 1.0, "ease": "power2.inOut"}, 7.1);
+    tl.to("#validasi-cur", {"scale": 0.741, "duration": 1.0, "ease": "power2.inOut"}, 7.1);
+    tl.set("#validasi-cur", {"x": 1100, "y": 780, "scale": 0.741}, 0);
+    tl.to("#validasi-cur", {"opacity": 1, "duration": 0.25}, 7.4);
+    tl.to("#validasi-cur", {"x": 1397, "y": 942, "duration": 0.9, "ease": "power3.inOut"}, 7.5);
+    tl.to("#validasi-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 8.55);
+    tl.to("#validasi-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 8.65);
+    tl.fromTo("#validasi-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 8.55);
+    tl.to("#validasi-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 9.4);
+    tl.to("#validasi-cur", {"scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 9.4);
+    tl.to("#validasi-cur", {"opacity": 0, "duration": 0.3}, 9.4);
+    tl.fromTo("#validasi-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.50);
+    tl.fromTo("#validasi-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.00);
+    tl.fromTo("#validasi-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 7.20);
+    tl.fromTo("#validasi-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["validasi"] = tl;
+  </script>
+</template>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Prototipe interaktif Saldo SSE. Seluruh angka merupakan data simulasi.">
+<title>Saldo SSE — Ruang kerja keuangan</title>
+<link rel="stylesheet" href="midnight.css">
+<script src="../tsv2xlsx.js" defer></script>
+<script src="midnight.js" defer></script>
+</head>
+<body>
+<svg class="icon-library" width="0" height="0" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8Z" fill="currentColor" stroke="none"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-4v5l3 2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 7v4m0 3v.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22c4-2 8-5 8-11V5l-8-3-8 3v6c0 6 4 9 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+</svg>
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#ringkasan"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span><strong>Saldo SSE</strong></a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="nav-link" data-nav="ringkasan" href="#ringkasan" aria-current="page">Ringkasan</a>
+      <a class="nav-link" data-nav="riwayat" href="#riwayat">Riwayat</a>
+      <a class="nav-link" data-nav="impor" href="#impor">Impor data</a>
+    </nav>
+    <div class="topbar-end"><span class="mode">Data simulasi</span><span class="avatar" aria-label="Operator SSE">OP</span></div>
+  </header>
+  <div class="workspace">
+    <nav class="breadcrumb" aria-label="Lokasi halaman"><a href="#ringkasan">Ruang kerja</a><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg><span id="crumb" aria-current="page">Ringkasan</span></nav>
+    <main class="content" id="main" tabindex="-1">
+      <noscript><p class="notice error">Aktifkan JavaScript untuk membuka prototipe interaktif.</p></noscript>
+      <section class="view" data-view="ringkasan" aria-labelledby="overview-title">
+        <header class="page-head">
+          <div><h1 id="overview-title" tabindex="-1">Ringkasan saldo</h1><p id="overview-meta" class="muted">November 2026 · Versi terbit v02</p></div>
+          <div class="page-actions"><label class="field compact"><span>Periode</span><select id="period"><option value="nov">November 2026</option><option value="okt">Oktober 2026</option></select></label><button type="button" class="button secondary" id="export"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Ekspor Excel</button></div>
+        </header>
+        <div class="notice info" id="historical" hidden><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><div><strong>Anda melihat versi lama.</strong><p>Versi ini tersimpan di riwayat, tetapi bukan saldo aktif.</p></div></div>
+        <div class="reference-grid">
+          <section class="panel distribution" aria-labelledby="distribution-title">
+            <header class="card-head"><h2 id="distribution-title">Distribusi saldo</h2><span class="card-note" id="chart-period"></span></header>
+            <div class="chart-plot">
+              <div class="chart-scale" id="chart-scale" aria-hidden="true"></div>
+              <ul class="chart-bars" id="balance-chart" role="list" aria-label="Saldo per akun"></ul>
+            </div>
+            <footer class="chart-foot"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Saldo per akun setelah jurnal. Nilai dalam juta rupiah.</span></footer>
+          </section>
+          <section class="panel balance-summary" aria-labelledby="balance-label">
+            <header class="card-head"><h2 id="balance-label">Saldo tersedia · BK</h2></header>
+            <p class="summary-amount numeric" id="balance-value">Rp 1.240.000.000</p>
+            <p class="hero-meta" id="balance-meta">Saldo setelah jurnal · v02</p>
+            <div class="balance-side" id="categories" role="group" aria-label="Pilih kategori saldo">
+              <button type="button" class="balance-tile" data-category="BK" aria-pressed="true"><span class="tile-label">Kategori BK</span><strong class="numeric"></strong><span class="category-track" aria-hidden="true"><span class="category-fill"></span></span></button>
+              <button type="button" class="balance-tile" data-category="BT" aria-pressed="false"><span class="tile-label">Kategori BT</span><strong class="numeric"></strong><span class="category-track" aria-hidden="true"><span class="category-fill"></span></span></button>
+              <button type="button" class="balance-tile" data-category="BL" aria-pressed="false"><span class="tile-label">Kategori BL</span><strong class="numeric"></strong><span class="category-track" aria-hidden="true"><span class="category-fill"></span></span></button>
+            </div>
+          </section>
+          <div class="reference-lower">
+            <section class="panel composition" aria-labelledby="composition-title">
+              <header class="card-head"><h2 id="composition-title">Sumber saldo</h2></header>
+              <p class="composition-number numeric" id="source-ratio"></p>
+              <p class="card-note" id="source-caption"></p>
+              <div class="composition-track" aria-hidden="true"><span class="composition-fill" id="source-fill"></span></div>
+              <p class="card-note">Proporsi berdasarkan jumlah akun, bukan nilai rupiah.</p>
+            </section>
+            <div class="activity-stack">
+              <section class="panel mini-stat"><header class="card-head"><h2>Akun dalam versi</h2></header><p class="mini-value numeric" id="snapshot-accounts"></p><p class="card-note">Termasuk akun yang saldonya dibawa.</p></section>
+              <section class="panel mini-stat"><header class="card-head"><h2>Dibawa dari versi lama</h2></header><p class="mini-value numeric" id="snapshot-carried"></p><p class="card-note">Akun tanpa perubahan dari EFS.</p></section>
+            </div>
+            <section class="panel version-story" aria-labelledby="version-story-title">
+              <div class="story-wash" aria-hidden="true"></div>
+              <header class="card-head"><h2 id="version-story-title">Jejak versi</h2></header>
+              <p class="mini-value numeric" id="story-version"></p>
+              <p class="card-note" id="story-period"></p>
+              <a class="button quiet" href="#riwayat">Buka riwayat <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </section>
+          </div>
+        </div>
+        <section class="panel ledger" aria-labelledby="detail-title">
+          <header class="section-head"><div><h2 id="detail-title">Rincian saldo</h2><p class="muted">Saldo terbit dan sumber setiap akun.</p></div><div class="filters"><label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Cari kode atau nama akun</span><input type="search" id="search" placeholder="Cari akun"></label></div></header>
+          <div class="table-scroller" id="balance-table" tabindex="0" role="region" aria-label="Tabel rincian saldo">
+            <table class="ledger-table"><thead><tr><th scope="col">Kode</th><th scope="col">Nama akun</th><th scope="col" class="numeric">Saldo tersedia</th><th scope="col">Sumber saldo</th></tr></thead><tbody id="accounts"></tbody></table>
+          </div>
+          <div class="empty" id="search-empty" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><h3>Tidak ada akun yang cocok</h3><p class="muted">Coba nama akun atau kode yang berbeda.</p><button class="button secondary" type="button" id="clear-search">Bersihkan pencarian</button></div>
+          <footer class="ledger-footer"><span id="account-count" class="muted" role="status"></span><a class="button quiet" href="#riwayat">Lihat riwayat <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></footer>
+        </section>
+        <p class="notice error" id="export-error" role="alert" hidden>Ekspor tidak dapat dibuat. Buka prototipe bersama berkas konverter di folder proyek.</p>
+      </section>
+      <section class="view" data-view="riwayat" aria-labelledby="history-title" hidden>
+        <header class="page-head"><div><h1 id="history-title" tabindex="-1">Riwayat penerbitan</h1><p class="muted">Telusuri versi aktif dan versi yang tersimpan.</p></div></header>
+        <div id="publication-success" class="notice success" role="status" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Saldo BK v02 diterbitkan dalam simulasi.</strong><p>Tidak ada berkas atau data keuangan yang diubah.</p></div></div>
+        <section class="panel ledger" aria-labelledby="versions-title"><header class="section-head"><div><h2 id="versions-title">Versi saldo</h2><p class="muted">Pilih versi untuk meninjau akun dan sumber saldonya.</p></div><label class="field compact"><span>Kategori</span><select id="history-category"><option value="all">Semua kategori</option><option>BK</option><option>BT</option><option>BL</option></select></label></header><div class="table-scroller" tabindex="0" role="region" aria-label="Tabel riwayat penerbitan"><table class="ledger-table"><thead><tr><th scope="col">Periode</th><th scope="col">Kategori</th><th scope="col">Versi</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody id="versions"></tbody></table></div></section>
+      </section>
+      <section class="workflow" data-workflow aria-label="Alur impor saldo" hidden>
+        <ol class="stepper" aria-label="Tahap impor">
+          <li data-step="impor"><span class="step-index">1</span><span>Unggah</span></li><li data-step="pemetaan"><span class="step-index">2</span><span>Pemetaan</span></li><li data-step="tinjau"><span class="step-index">3</span><span>Tinjau</span></li><li data-step="terbitkan"><span class="step-index">4</span><span>Terbitkan</span></li>
+        </ol>
+        <section class="view" data-view="impor" aria-labelledby="upload-title" hidden>
+          <header class="page-head"><div><h1 id="upload-title" tabindex="-1">Unggah sumber saldo</h1><p class="muted">Siapkan draf tanpa mengubah saldo yang sudah diterbitkan.</p></div></header>
+          <div class="split-layout"><form class="panel form-panel" id="upload-form"><h2>Berkas EFS</h2><dl class="metadata"><div><dt>Kategori</dt><dd>BK</dd></div><div><dt>Periode</dt><dd>November 2026</dd></div><div><dt>Tanggal efektif</dt><dd>30 November 2026</dd></div></dl><div class="dropzone" id="sample-zone" aria-busy="false"><span class="file-glyph"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><div><strong id="sample-name">Gunakan berkas simulasi</strong><p class="muted" id="sample-meta" role="status">Tidak menerima unggahan berkas asli.</p><div class="skeleton" id="sample-loading" aria-hidden="true" hidden><span></span><span></span></div></div><button class="button secondary" type="button" id="sample">Gunakan contoh EFS</button></div><div id="sample-error" class="notice error" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Berkas contoh belum dipilih.</strong><p>Pilih contoh EFS sebelum melanjutkan ke pemetaan.</p></div></div><footer class="action-bar"><a class="button quiet" href="#ringkasan">Kembali ke ringkasan</a><button type="submit" class="button primary">Lanjut ke pemetaan <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></footer></form><aside class="panel support-panel"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><h2>Sumber dan cakupan</h2><p>Satu ekspor EFS mencakup satu kategori. Penerbitan simulasi ini hanya berlaku untuk BK.</p><p>Rekap .xls adalah sumber saldo awal, bukan pengganti ekspor EFS.</p></aside></div>
+        </section>
+        <section class="view" data-view="pemetaan" aria-labelledby="mapping-title" hidden>
+          <header class="page-head"><div><h1 id="mapping-title" tabindex="-1">Periksa pemetaan</h1><p class="muted">BK · Pemetaan v03 disetujui admin simulasi</p></div></header>
+          <div class="split-layout"><section class="panel ledger" aria-labelledby="mapping-table-title"><header class="section-head"><div><h2 id="mapping-table-title">Kode EFS dan kode rekap</h2><p class="muted">Empat pasangan · Tidak ada kode ganda</p></div><span class="pill success">Pemetaan valid</span></header><div class="table-scroller" tabindex="0" role="region" aria-label="Tabel pemetaan kode"><table class="ledger-table"><thead><tr><th scope="col">Task Number EFS</th><th scope="col">Kode rekap</th><th scope="col">Nama akun</th></tr></thead><tbody><tr><td>01.001</td><td>BK-001</td><td>Operasional wilayah</td></tr><tr><td>01.002</td><td>BK-002</td><td>Program layanan</td></tr><tr><td>01.003</td><td>BK-003</td><td>Dukungan operasional</td></tr><tr><td>01.004</td><td>BK-004</td><td>Pengembangan kanal</td></tr></tbody></table></div></section><aside class="panel support-panel"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><h2>Pemetaan eksplisit</h2><p>Saldo digabung berdasarkan pasangan kode yang disetujui, bukan nama akun atau urutan baris.</p><p>Kode yang belum dipetakan akan memblokir penerbitan.</p></aside></div>
+          <footer class="action-bar"><button type="button" class="button secondary" data-go="impor"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Kembali</button><button type="button" class="button primary" data-go="tinjau">Lanjut ke tinjauan <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></footer>
+        </section>
+        <section class="view" data-view="tinjau" aria-labelledby="review-title" hidden>
+          <header class="page-head"><div><h1 id="review-title" tabindex="-1">Tinjau saldo BK</h1><p class="muted">November 2026 · Tanggal efektif 30 Nov 2026</p></div><div class="page-actions"><span class="pill neutral">Draf · v01 ke v02</span></div></header>
+          <div class="bento review-body">
+            <section class="balance-hero" aria-labelledby="review-balance-title">
+              <h2 class="hero-label" id="review-balance-title">Saldo yang akan diterbitkan</h2><p class="hero-amount numeric">Rp 1.240.000.000</p><p class="hero-meta">Jumlah rincian BK setelah jurnal</p><p class="hero-detail"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>3 saldo diperbarui · 1 dibawa dari v01</p>
+            </section>
+            <section class="panel reconcile-panel" aria-labelledby="compare-title"><h2 id="compare-title">Rekonsiliasi <span class="muted">· Induk 01</span></h2><dl class="compare-list"><div class="compare-row"><dt>Saldo induk</dt><dd class="numeric">Rp 1.250.000.000</dd></div><div class="compare-row"><dt>Jumlah rincian</dt><dd class="numeric">Rp 1.240.000.000</dd></div><div class="compare-row difference"><dt>Selisih</dt><dd class="numeric">−Rp 10.000.000</dd></div></dl><p class="muted formula">Jumlah rincian dikurangi saldo induk.</p></section>
+          </div>
+          <div class="notice warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Saldo induk dan rincian tidak sama.</strong><p>Saldo terbit memakai jumlah rincian. Nilai induk tetap tercatat sebagai pembanding dan tidak ikut dijumlahkan.</p></div></div>
+          <section class="panel review-control" aria-labelledby="control-title"><div><h2 id="control-title">Pengakuan selisih</h2><p class="muted" id="ack-note">Dalam proses penerbitan, pengakuan dicatat dengan akun operator dan waktu.</p></div><label class="check-row"><input id="acknowledge" type="checkbox" aria-describedby="ack-note"><span>Saya sudah memeriksa dan memahami selisih ini.</span></label></section>
+          <footer class="action-bar"><button type="button" class="button secondary" data-go="pemetaan"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Kembali</button><div class="publish-guard"><p id="publish-hint" class="muted">Centang pengakuan untuk melanjutkan.</p><button type="button" id="confirm-step" class="button primary" data-go="terbitkan" aria-disabled="true" aria-describedby="publish-hint">Lanjut ke penerbitan <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></footer>
+        </section>
+        <section class="view" data-view="terbitkan" aria-labelledby="publish-title" hidden>
+          <header class="page-head"><div><h1 id="publish-title" tabindex="-1">Terbitkan saldo BK</h1><p class="muted">November 2026 · Konfirmasi dampak publikasi.</p></div></header>
+          <div class="split-layout"><section class="panel form-panel" aria-labelledby="release-summary"><h2 id="release-summary">Versi yang akan diterbitkan</h2><div class="version-flow"><div><span class="muted">Versi aktif</span><strong>v01</strong></div><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><div><span class="muted">Versi baru</span><strong>v02</strong></div></div><dl class="compare-list"><div class="compare-row"><dt>Saldo BK</dt><dd class="numeric">Rp 1.240.000.000</dd></div><div class="compare-row"><dt>Tanggal efektif</dt><dd>30 November 2026</dd></div><div class="compare-row"><dt>Pengakuan selisih</dt><dd>Sudah ditinjau</dd></div></dl></section><aside class="panel support-panel"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><h2>Dampak penerbitan</h2><p>Versi v02 menggantikan versi aktif BK untuk tim. Versi v01 tetap tersedia di Riwayat. BT dan BL tidak berubah.</p><p>Ini simulasi. Tidak ada data keuangan yang ditulis.</p></aside></div>
+          <footer class="action-bar"><button type="button" class="button secondary" data-go="tinjau"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Kembali</button><button type="button" id="open-publish" class="button primary">Terbitkan v02</button></footer>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog class="confirm-dialog" id="publish-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
+  <form method="dialog"><h2 id="dialog-title">Terbitkan saldo BK v02?</h2><p id="dialog-copy" class="muted">Saldo BK November 2026 akan menggantikan versi aktif dalam simulasi. Versi lama tetap dapat dibuka di Riwayat.</p><footer class="button-group"><button class="button secondary" value="cancel" autofocus>Batal</button><button class="button primary" value="publish">Konfirmasi simulasi</button></footer></form>
+</dialog>
+</body>
+</html>

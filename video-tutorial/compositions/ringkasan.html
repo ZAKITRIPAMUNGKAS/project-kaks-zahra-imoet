@@ -1,0 +1,90 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="ringkasan" data-width="1920" data-height="1080">
+    <div id="ringkasan-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="ringkasan-pg-main" class="pg" style="opacity:0"><img src="assets/ringkasan.png" alt=""><div id="ringkasan-h0" class="hl" style="left:264px;top:183px;width:411px;height:159px"></div><div id="ringkasan-h1" class="hl" style="left:689px;top:183px;width:399px;height:159px"></div><div id="ringkasan-h2" class="hl" style="left:1102px;top:183px;width:410px;height:159px"></div><div id="ringkasan-h3" class="hl" style="left:264px;top:355px;width:706px;height:288px"></div><div id="ringkasan-h4" class="hl" style="left:981px;top:355px;width:531px;height:288px"></div><div id="ringkasan-h5" class="hl" style="left:1037px;top:660px;width:475px;height:300px"></div><div id="ringkasan-nav" class="ov" style="left:23px;top:348px;width:198px;height:47px;border-radius:13px;background:rgba(255,255,255,0.16);opacity:0"></div></div><div id="ringkasan-pg-next" class="pg" style="opacity:0"><img src="assets/unggah.png" alt=""></div>
+        <div id="ringkasan-rip0" class="rip" style="left:120px;top:372px"></div>
+        <div id="ringkasan-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="ringkasan-chip" class="chip"><span class="no">2</span><span class="tt">Baca ringkasan</span><span class="of">· langkah 2 dari 7</span></div>
+    <div id="ringkasan-cap0" class="clip cap" data-start="0.60" data-duration="3.80"><div class="cap-in"><span class="n">2.1</span><span class="t">Tiga kartu teratas: sisa anggaran BK, BT, dan BL bulan ini.</span></div></div><div id="ringkasan-cap1" class="clip cap" data-start="4.40" data-duration="3.40"><div class="cap-in"><span class="n">2.2</span><span class="t">Grafik tren enam bulan dan porsi tiap kategori.</span></div></div><div id="ringkasan-cap2" class="clip cap" data-start="7.80" data-duration="2.40"><div class="cap-in"><span class="n">2.3</span><span class="t">Kartu insight merangkum perubahan bulan ini.</span></div></div><div id="ringkasan-cap3" class="clip cap" data-start="10.20" data-duration="2.80"><div class="cap-in"><span class="n">2.4</span><span class="t">Untuk memperbarui saldo, buka menu Impor data.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#ringkasan-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#ringkasan-pg-main", {"opacity": 1}, 0);
+    tl.fromTo("#ringkasan-pg-next", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 12.6);
+    tl.set("#ringkasan-pg-main", {"opacity": 0}, 12.85);
+    tl.to("#ringkasan-cam", {"x": -649.5, "y": 0, "scale": 1.45, "duration": 1.2, "ease": "power2.inOut"}, 0.3);
+    tl.to("#ringkasan-cur", {"scale": 0.69, "duration": 1.2, "ease": "power2.inOut"}, 0.3);
+    tl.set("#ringkasan-cur", {"x": 600, "y": 430, "scale": 0.69}, 0);
+    tl.to("#ringkasan-cur", {"opacity": 1, "duration": 0.25}, 0.9);
+    tl.to("#ringkasan-cur", {"x": 489.75, "y": 270.15, "duration": 0.5, "ease": "power3.inOut"}, 0.8500000000000001);
+    tl.fromTo("#ringkasan-h0", {"opacity": 0}, {"opacity": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 1.3);
+    tl.to("#ringkasan-h0", {"opacity": 0, "duration": 0.2}, 2.1);
+    tl.to("#ringkasan-cur", {"x": 908.15, "y": 270.15, "duration": 0.5, "ease": "power3.inOut"}, 1.7500000000000002);
+    tl.fromTo("#ringkasan-h1", {"opacity": 0}, {"opacity": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 2.2);
+    tl.to("#ringkasan-h1", {"opacity": 0, "duration": 0.2}, 3.0);
+    tl.to("#ringkasan-cur", {"x": 1327.2, "y": 270.15, "duration": 0.5, "ease": "power3.inOut"}, 2.65);
+    tl.fromTo("#ringkasan-h2", {"opacity": 0}, {"opacity": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 3.1);
+    tl.to("#ringkasan-h2", {"opacity": 0, "duration": 0.2}, 3.9000000000000004);
+    tl.to("#ringkasan-cam", {"x": -427.5, "y": -241.2, "scale": 1.25, "duration": 1.1, "ease": "power2.inOut"}, 4.2);
+    tl.to("#ringkasan-cur", {"scale": 0.8, "duration": 1.1, "ease": "power2.inOut"}, 4.2);
+    tl.to("#ringkasan-cur", {"x": 700, "y": 520, "duration": 0.7, "ease": "power3.inOut"}, 4.6);
+    tl.fromTo("#ringkasan-h3", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 5.0);
+    tl.to("#ringkasan-cur", {"x": 930, "y": 470, "duration": 1.0, "ease": "power3.inOut"}, 5.4);
+    tl.to("#ringkasan-h3", {"opacity": 0, "duration": 0.2}, 6.3);
+    tl.to("#ringkasan-cur", {"x": 1100, "y": 520, "duration": 0.5, "ease": "power3.inOut"}, 6.4);
+    tl.fromTo("#ringkasan-h4", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 6.5);
+    tl.to("#ringkasan-h4", {"opacity": 0, "duration": 0.2}, 7.5);
+    tl.to("#ringkasan-cam", {"x": -1056.0, "y": -904.0, "scale": 1.55, "duration": 1.1, "ease": "power2.inOut"}, 7.6);
+    tl.to("#ringkasan-cur", {"scale": 0.645, "duration": 1.1, "ease": "power2.inOut"}, 7.6);
+    tl.to("#ringkasan-cur", {"x": 1250, "y": 780, "duration": 0.8, "ease": "power3.inOut"}, 7.8);
+    tl.fromTo("#ringkasan-h5", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 8.4);
+    tl.to("#ringkasan-h5", {"opacity": 0, "duration": 0.2}, 9.9);
+    tl.to("#ringkasan-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.1, "ease": "power2.inOut"}, 10.0);
+    tl.to("#ringkasan-cur", {"scale": 1.0, "duration": 1.1, "ease": "power2.inOut"}, 10.0);
+    tl.to("#ringkasan-cur", {"x": 120, "y": 372, "duration": 1.0, "ease": "power3.inOut"}, 10.6);
+    tl.fromTo("#ringkasan-nav", {"opacity": 0}, {"opacity": 1, "duration": 0.15, "ease": "power2.out", "immediateRender": false}, 11.5);
+    tl.to("#ringkasan-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 11.9);
+    tl.to("#ringkasan-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 12.0);
+    tl.fromTo("#ringkasan-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 11.9);
+    tl.fromTo("#ringkasan-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.60);
+    tl.fromTo("#ringkasan-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.40);
+    tl.fromTo("#ringkasan-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 7.80);
+    tl.fromTo("#ringkasan-cap3 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 10.20);
+    tl.fromTo("#ringkasan-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["ringkasan"] = tl;
+  </script>
+</template>

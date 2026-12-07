@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:linear-gradient(160deg,#00262C 0%,#003841 50%,#0E7281 100%); font-family:Inter, sans-serif; }
+    #root .logo { position:absolute; left:192px; top:220px; width:220px; height:66px; }
+    #root .candi { position:absolute; left:0; bottom:0; width:1920px; height:400px; object-fit:cover; object-position:center bottom; }
+    #root .title { position:absolute; left:192px; top:320px; color:#FFFFFF; font-size:100px; font-weight:900; letter-spacing:-0.02em; line-height:1.04; }
+    #root .sub { position:absolute; left:196px; top:560px; color:#D6EEF2; font-size:36px; font-weight:400; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <img id="outro-candi" class="candi" src="assets/1ffd7a90.png" alt="">
+    <img id="outro-logo" class="logo" src="assets/bni-putih.svg" alt="BNI">
+    <div id="outro-title" class="title">Sisa anggaran terbaru,<br>terlacak di setiap versi.</div>
+    <div id="outro-sub" class="sub">Serap · Pantau sisa anggaran BK, BT, dan BL</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#outro-candi", {opacity:0.95, y:80}, {opacity:0.95, y:0, duration:1.4, ease:"power2.out"}, 0);
+    tl.fromTo("#outro-logo", {opacity:0, y:-14}, {opacity:1, y:0, duration:0.5, ease:"power3.out"}, 0.2);
+    tl.fromTo("#outro-title", {opacity:0, y:30}, {opacity:1, y:0, duration:0.7, ease:"power3.out"}, 0.4);
+    tl.fromTo("#outro-sub", {opacity:0, y:18}, {opacity:1, y:0, duration:0.5, ease:"power3.out"}, 0.9);
+    tl.to("#outro-candi", {scale:1.05, duration:4.2, ease:"none"}, 1.4);
+    tl.to("#outro-title", {x:-10, duration:4.0, ease:"none"}, 1.1);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

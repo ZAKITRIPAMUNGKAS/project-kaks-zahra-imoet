@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSV ke Excel</title>
+<style>
+  :root { --accent: #1d6f42; --line: #d9dee3; --muted: #5f6b76; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; background: #f6f8f7; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  p.lead { margin: 0 0 24px; color: var(--muted); }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; background: #fff; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--accent); background: #eef7f1; }
+  .drop strong { color: var(--accent); }
+  textarea { width: 100%; min-height: 200px; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.45 ui-monospace, Consolas, monospace; tab-size: 12; resize: vertical; background: #fff; }
+  .opts { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 14px 0; }
+  .opts label { display: flex; gap: 6px; align-items: center; }
+  .opts input[type=text] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 180px; }
+  button { padding: 10px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .info { color: var(--muted); font-size: .9rem; margin: 8px 0; min-height: 1.4em; }
+  .preview { overflow: auto; max-height: 360px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  table { border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+  thead th { position: sticky; top: 0; background: #ddebf7; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rownum { background: #f2f4f5; color: var(--muted); text-align: right; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TSV → Excel</h1>
+  <p class="lead">Upload file .tsv atau tempel data (misalnya hasil copy dari spreadsheet), lalu unduh sebagai .xlsx. Semua diproses di browser — data tidak dikirim ke mana pun.</p>
+
+  <div class="drop" id="drop" tabindex="0">
+    Seret file ke sini atau <strong>klik untuk memilih file</strong> (.tsv, .txt)
+    <input type="file" id="file" accept=".tsv,.txt,.tab,text/tab-separated-values,text/plain" hidden>
+  </div>
+
+  <textarea id="input" placeholder="…atau tempel data TSV di sini (kolom dipisah tab)"></textarea>
+
+  <div class="opts">
+    <label><input type="checkbox" id="header" checked> Baris pertama adalah header</label>
+    <label>Nama file <input type="text" id="name" value="data"></label>
+    <button id="download" disabled>Unduh .xlsx</button>
+    <button id="clear" class="ghost">Bersihkan</button>
+  </div>
+
+  <div class="info" id="info"></div>
+  <div class="preview" id="preview" hidden></div>
+</main>
+
+<script src="tsv2xlsx.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), fileEl = $('file'), drop = $('drop'), headerEl = $('header'),
+      nameEl = $('name'), btn = $('download'), info = $('info'), preview = $('preview');
+  var PREVIEW_ROWS = 100;
+
+  function isNum(v) { var s = v.trim(); return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s) && s.replace(/[-.]/g, '').length <= 15; }
+
+  function render() {
+    var text = input.value;
+    if (!text.trim()) { btn.disabled = true; info.textContent = ''; preview.hidden = true; return; }
+    var rows = TSV2XLSX.parseTSV(text);
+    var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    btn.disabled = false;
+    info.textContent = rows.length + ' baris × ' + cols + ' kolom' +
+      (rows.length > PREVIEW_ROWS ? ' (pratinjau ' + PREVIEW_ROWS + ' baris pertama)' : '');
+
+    var table = document.createElement('table');
+    var hasHeader = headerEl.checked;
+    var body = document.createElement('tbody');
+    rows.slice(0, PREVIEW_ROWS).forEach(function (r, ri) {
+      var tr = document.createElement('tr');
+      var rn = document.createElement(hasHeader && ri === 0 ? 'th' : 'td');
+      rn.className = 'rownum'; rn.textContent = ri + 1; tr.appendChild(rn);
+      for (var c = 0; c < cols; c++) {
+        var v = r[c] || '';
+        var cell = document.createElement(hasHeader && ri === 0 ? 'th' : 'td');
+        cell.textContent = v; cell.title = v;
+        if (!(hasHeader && ri === 0) && isNum(v)) cell.className = 'num';
+        tr.appendChild(cell);
+      }
+      if (hasHeader && ri === 0) { var thead = document.createElement('thead'); thead.appendChild(tr); table.appendChild(thead); }
+      else body.appendChild(tr);
+    });
+    table.appendChild(body);
+    preview.innerHTML = ''; preview.appendChild(table); preview.hidden = false;
+  }
+
+  function loadFile(f) {
+    if (!f) return;
+    nameEl.value = f.name.replace(/\.[^.]+$/, '') || 'data';
+    var r = new FileReader();
+    r.onload = function () { input.value = r.result; render(); };
+    r.readAsText(f, 'utf-8');
+  }
+
+  drop.addEventListener('click', function () { fileEl.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileEl.click(); } });
+  fileEl.addEventListener('change', function () { loadFile(fileEl.files[0]); fileEl.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { loadFile(e.dataTransfer.files[0]); });
+
+  // Pastikan tombol Tab di textarea menyisipkan tab, bukan pindah fokus.
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      var s = input.selectionStart, end = input.selectionEnd;
+      input.value = input.value.slice(0, s) + '\t' + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = s + 1; render();
+    }
+  });
+  var t; input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(render, 200); });
+  headerEl.addEventListener('change', render);
+
+  $('clear').addEventListener('click', function () { input.value = ''; nameEl.value = 'data'; render(); });
+
+  btn.addEventListener('click', function () {
+    var name = (nameEl.value.trim() || 'data').replace(/[\\\/:*?"<>|]/g, '_');
+    var bytes = TSV2XLSX.convert(input.value, { header: headerEl.checked, sheetName: name });
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; overflow:hidden; background:#E9F0F3; font-family:Inter, sans-serif; }
+#root .cam { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0; }
+#root .ui { position:absolute; left:0; top:0; width:1536px; height:1024px; transform:scale(1.25); transform-origin:0 0; }
+#root .pg { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .pg > img { position:absolute; left:0; top:0; width:1536px; height:1024px; }
+#root .ov { position:absolute; box-sizing:border-box; }
+#root .txt15 { font-size:15px; font-weight:500; color:#101B29; white-space:nowrap; }
+#root .ph { color:#7A8A94; font-weight:400; }
+#root .caret { display:inline-block; width:1.5px; height:18px; background:#0C6F7D; vertical-align:-3px; margin-left:1px; opacity:0; }
+#root .focus { position:absolute; border:2px solid #0C6F7D; border-radius:12px; box-shadow:0 0 0 4px rgba(12,111,125,0.16); opacity:0; }
+#root .hl { position:absolute; border:2px solid #FB8411; border-radius:18px; box-shadow:0 0 0 6px rgba(251,132,17,0.16), 0 18px 40px rgba(8,30,36,0.12); opacity:0; }
+#root .menu { position:absolute; background:#FFFFFF; border:1px solid #DCE5E9; border-radius:12px; box-shadow:0 18px 40px rgba(8,30,36,0.18); padding:6px; opacity:0; transform-origin:50% 0; }
+#root .item { height:38px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:15px; font-weight:500; color:#101B29; }
+#root .item b { font-weight:700; }
+#root .item i { font-style:normal; color:#3D5362; font-size:13px; }
+#root .hov { background:#E8F4F6; }
+#root .cur { position:absolute; left:0; top:0; width:26px; height:26px; transform-origin:0 0; z-index:50; opacity:0; }
+#root .cur svg { width:26px; height:26px; transform-origin:4px 3px; display:block; }
+#root .rip { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:18px; border:3px solid #FB8411; opacity:0; z-index:49; }
+#root .spin { display:inline-block; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,0.35); border-top-color:#FFFFFF; vertical-align:-3px; margin-right:8px; }
+#root .chip { position:absolute; left:40px; top:34px; display:flex; align-items:center; gap:16px; padding:12px 26px 12px 12px; border-radius:40px; background:#0A3A43; box-shadow:0 16px 40px rgba(4,24,30,0.30); z-index:60; }
+#root .chip .no { width:46px; height:46px; border-radius:23px; background:#FB8411; color:#FFFFFF; font-size:28px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+#root .chip .tt { color:#FFFFFF; font-size:30px; font-weight:700; }
+#root .chip .of { color:#9CC9D1; font-size:28px; font-weight:400; }
+#root .cap { position:absolute; left:192px; bottom:108px; z-index:60; }
+#root .cap-in { display:flex; align-items:baseline; gap:18px; max-width:1300px; padding:24px 34px; border-radius:22px; background:rgba(10,58,67,0.96); box-shadow:0 24px 60px rgba(4,24,30,0.35); }
+#root .cap-in .n { color:#FFB46A; font-size:30px; font-weight:700; }
+#root .cap-in .t { color:#FFFFFF; font-size:40px; font-weight:700; line-height:1.2; }
+</style>
+  <div id="root" data-composition-id="unggah" data-width="1920" data-height="1080">
+    <div id="unggah-cam" class="cam" data-layout-allow-overflow data-layout-allow-occlusion>
+      <div class="ui" data-layout-allow-overflow data-layout-allow-overlap data-layout-ignore>
+        <div id="unggah-pg-main" class="pg" style="opacity:0"><img src="assets/unggah.png" alt=""><div id="unggah-kat" class="ov" style="left:296px;top:388px;width:200px;height:40px;border-radius:0px;background:#FFFFFF;"><div class="txt15" style="position:absolute;left:8px;top:11px"><span id="unggah-kat-ph" class="ph">Pilih kategori</span><span id="unggah-kat-v" style="display:none">BK</span></div></div><div id="unggah-per" class="ov" style="left:552px;top:388px;width:212px;height:40px;border-radius:0px;background:#FFFFFF;"><div class="txt15" style="position:absolute;left:8px;top:11px"><span id="unggah-per-ph" class="ph">Pilih periode</span><span id="unggah-per-v" style="display:none">November 2026</span></div></div><div id="unggah-tgl" class="ov" style="left:850px;top:388px;width:208px;height:40px;border-radius:0px;background:#FFFFFF;"><div class="txt15 ph" style="position:absolute;left:6px;top:11px">Otomatis dari periode</div></div><div id="unggah-f1" class="focus" style="left:288px;top:384px;width:244px;height:48px"></div><div id="unggah-f2" class="focus" style="left:544px;top:384px;width:254px;height:48px"></div><div id="unggah-m1" class="menu" style="left:290px;top:436px;width:300px"><div class="item" id="unggah-m1a"><b>BK</b><i>Beban Kantor</i></div><div class="item"><b>BT</b><i>Beban Telekomunikasi</i></div><div class="item"><b>BL</b><i>Kategori BL</i></div></div><div id="unggah-m2" class="menu" style="left:546px;top:436px;width:250px"><div class="item">Oktober 2026</div><div class="item" id="unggah-m2a">November 2026</div><div class="item">Desember 2026</div></div><div id="unggah-dz" class="ov" style="left:290px;top:464px;width:772px;height:230px;border-radius:16px;border:2px dashed #0C6F7D;background:rgba(12,111,125,0.06);opacity:0"></div><div id="unggah-row" class="ov" style="left:286px;top:710px;width:780px;height:140px;border-radius:0px;background:#FCFDFE;"><div id="unggah-rowin" style="position:absolute;inset:0;opacity:0"><div class="ov" style="left:4px;top:4px;width:772px;height:92px;border-radius:14px;background:#FFFFFF;border:1px solid #E5EBEE"><div class="ov" style="left:18px;top:22px;width:46px;height:46px;border-radius:12px;background:#FFE8D3"><svg viewBox="0 0 16 22" style="position:absolute;left:15px;top:12px;width:16px;height:22px"><path d="M2 1h8l5 5v15H2z M10 1v5h5" fill="none" stroke="#B25407" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="ov" style="left:80px;top:20px;font-size:16px;font-weight:700;color:#101B29">efs-bk-november.tsv</div><div class="ov" style="left:80px;top:44px;font-size:14px;font-weight:500;color:#3D5362">24 baris · 3,0 KB · UTF-16LE</div><div class="ov" style="left:80px;top:70px;width:560px;height:6px;border-radius:3px;background:#E5EEF1"><div id="unggah-bar" style="width:560px;height:6px;border-radius:3px;background:#0C6F7D;transform-origin:0 0"></div></div><div id="unggah-pct" class="ov" style="left:656px;top:62px;font-size:14px;font-weight:700;color:#0C6F7D">0%</div></div><div id="unggah-st1" class="ov" style="left:4px;top:118px;font-size:14px;font-weight:500;color:#3D5362;white-space:nowrap">Mengunggah dan membaca berkas…</div><div id="unggah-st2" class="ov" style="left:4px;top:118px;font-size:14px;font-weight:700;color:#176B33;white-space:nowrap;opacity:0">✓ Berkas terbaca: 24 baris siap divalidasi</div></div></div><div id="unggah-next" class="ov" style="left:1308px;top:920px;width:180px;height:40px;border-radius:12px;background:#BFD3D8;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600">Lanjut ke validasi</div></div></div><div id="unggah-pg-next" class="pg" style="opacity:0"><img src="assets/validasi.png" alt=""></div>
+        <div id="unggah-file" class="ov" style="left:0;top:0;width:250px;height:58px;border-radius:12px;background:#FFFFFF;border:1px solid #DCE5E9;box-shadow:0 18px 40px rgba(8,30,36,0.25);display:flex;align-items:center;gap:12px;padding:0 14px;opacity:0;z-index:40"><div style="width:34px;height:34px;border-radius:9px;background:#FFE8D3"></div><div style="font-size:15px;font-weight:700;color:#101B29">efs-bk-november.tsv</div></div><div id="unggah-rip0" class="rip" style="left:470px;top:408px"></div><div id="unggah-rip1" class="rip" style="left:340px;top:457px"></div><div id="unggah-rip2" class="rip" style="left:730px;top:408px"></div><div id="unggah-rip3" class="rip" style="left:640px;top:501px"></div><div id="unggah-rip4" class="rip" style="left:1180px;top:590px"></div><div id="unggah-rip5" class="rip" style="left:1398px;top:942px"></div>
+        <div id="unggah-cur" class="cur"><svg viewBox="0 0 26 26"><path d="M4 3 L4 21 L9 16.5 L12.5 24 L16 22.5 L12.6 15.2 L19.5 15.2 Z" fill="#FFFFFF" stroke="#0A1C22" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+    <div id="unggah-chip" class="chip"><span class="no">3</span><span class="tt">Unggah berkas EFS</span><span class="of">· langkah 3 dari 7</span></div>
+    <div id="unggah-cap0" class="clip cap" data-start="0.60" data-duration="2.20"><div class="cap-in"><span class="n">3.1</span><span class="t">Pilih kategori anggaran yang akan diperbarui: BK.</span></div></div><div id="unggah-cap1" class="clip cap" data-start="2.80" data-duration="2.20"><div class="cap-in"><span class="n">3.2</span><span class="t">Pilih periode. Tanggal efektif terisi otomatis.</span></div></div><div id="unggah-cap2" class="clip cap" data-start="5.00" data-duration="2.20"><div class="cap-in"><span class="n">3.3</span><span class="t">Seret berkas TSV ekspor EFS.</span></div></div><div id="unggah-cap3" class="clip cap" data-start="7.20" data-duration="2.80"><div class="cap-in"><span class="n">3.4</span><span class="t">Tunggu sampai unggahan selesai dan berkas terbaca.</span></div></div><div id="unggah-cap4" class="clip cap" data-start="10.00" data-duration="3.40"><div class="cap-in"><span class="n">3.5</span><span class="t">Klik Lanjut ke validasi.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#unggah-cam", {"x": 0, "y": 0, "scale": 1}, 0);
+    tl.set("#unggah-pg-main", {"opacity": 1}, 0);
+    tl.fromTo("#unggah-pg-next", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power1.out", "immediateRender": false}, 12.9);
+    tl.set("#unggah-pg-main", {"opacity": 0}, 13.15);
+    tl.to("#unggah-cam", {"x": -307.5, "y": -247.5, "scale": 1.5, "duration": 1.2, "ease": "power2.inOut"}, 0.4);
+    tl.to("#unggah-cur", {"scale": 0.667, "duration": 1.2, "ease": "power2.inOut"}, 0.4);
+    tl.set("#unggah-cur", {"x": 760, "y": 560, "scale": 0.667}, 0);
+    tl.to("#unggah-cur", {"opacity": 1, "duration": 0.25}, 0.5);
+    tl.to("#unggah-cur", {"x": 470, "y": 408, "duration": 0.7, "ease": "power3.inOut"}, 0.8);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 1.5);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 1.6);
+    tl.fromTo("#unggah-rip0", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 1.5);
+    tl.fromTo("#unggah-f1", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 1.5);
+    tl.fromTo("#unggah-m1", {"opacity": 0, "scaleY": 0.9}, {"opacity": 1, "scaleY": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 1.55);
+    tl.to("#unggah-cur", {"x": 340, "y": 457, "duration": 0.45, "ease": "power3.inOut"}, 1.95);
+    tl.set("#unggah-m1a", {"backgroundColor": "#E8F4F6"}, 2.3);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 2.5);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 2.6);
+    tl.fromTo("#unggah-rip1", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 2.5);
+    tl.to("#unggah-m1", {"opacity": 0, "duration": 0.15}, 2.55);
+    tl.to("#unggah-f1", {"opacity": 0, "duration": 0.15}, 2.55);
+    tl.set("#unggah-kat-ph", {"display": "none"}, 2.52);
+    tl.set("#unggah-kat-v", {"display": "inline"}, 2.52);
+    tl.to("#unggah-cur", {"x": 730, "y": 408, "duration": 0.55, "ease": "power3.inOut"}, 2.8);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 3.3499999999999996);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 3.45);
+    tl.fromTo("#unggah-rip2", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 3.3499999999999996);
+    tl.fromTo("#unggah-f2", {"opacity": 0}, {"opacity": 1, "duration": 0.12, "ease": "power2.out", "immediateRender": false}, 3.3499999999999996);
+    tl.fromTo("#unggah-m2", {"opacity": 0, "scaleY": 0.9}, {"opacity": 1, "scaleY": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 3.3999999999999995);
+    tl.to("#unggah-cur", {"x": 640, "y": 501, "duration": 0.4, "ease": "power3.inOut"}, 3.8);
+    tl.set("#unggah-m2a", {"backgroundColor": "#E8F4F6"}, 4.1000000000000005);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 4.3);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 4.4);
+    tl.fromTo("#unggah-rip3", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 4.3);
+    tl.to("#unggah-m2", {"opacity": 0, "duration": 0.15}, 4.3500000000000005);
+    tl.to("#unggah-f2", {"opacity": 0, "duration": 0.15}, 4.3500000000000005);
+    tl.set("#unggah-per-ph", {"display": "none"}, 4.32);
+    tl.set("#unggah-per-v", {"display": "inline"}, 4.32);
+    tl.to("#unggah-tgl", {"opacity": 0, "duration": 0.3}, 4.5);
+    tl.to("#unggah-cam", {"x": -177.5, "y": -435.0, "scale": 1.3, "duration": 1.0, "ease": "power2.inOut"}, 4.9);
+    tl.to("#unggah-cur", {"scale": 0.769, "duration": 1.0, "ease": "power2.inOut"}, 4.9);
+    tl.set("#unggah-file", {"x": 1150, "y": 560}, 0);
+    tl.fromTo("#unggah-file", {"opacity": 0}, {"opacity": 1, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 5.3);
+    tl.to("#unggah-cur", {"x": 1180, "y": 590, "duration": 0.5, "ease": "power3.inOut"}, 5.0);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 5.6);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 5.7);
+    tl.fromTo("#unggah-rip4", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 5.6);
+    tl.to("#unggah-file", {"x": 560, "y": 552, "rotation": -3, "duration": 1.0, "ease": "power2.inOut"}, 5.75);
+    tl.to("#unggah-cur", {"x": 590, "y": 582, "duration": 1.0, "ease": "power3.inOut"}, 5.75);
+    tl.fromTo("#unggah-dz", {"opacity": 0}, {"opacity": 1, "duration": 0.2, "ease": "power2.out", "immediateRender": false}, 6.3);
+    tl.to("#unggah-file", {"scale": 0.6, "opacity": 0, "duration": 0.25, "ease": "power2.in"}, 6.85);
+    tl.to("#unggah-dz", {"opacity": 0, "duration": 0.25}, 7.0);
+    tl.to("#unggah-cam", {"x": -223.0, "y": -712.0, "scale": 1.4, "duration": 0.9, "ease": "power2.inOut"}, 7.0);
+    tl.to("#unggah-cur", {"scale": 0.714, "duration": 0.9, "ease": "power2.inOut"}, 7.0);
+    tl.fromTo("#unggah-rowin", {"opacity": 0, "y": 10}, {"opacity": 1, "y": 0, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 7.05);
+    tl.fromTo("#unggah-bar", {"scaleX": 0}, {"scaleX": 1, "duration": 2.0, "ease": "power1.inOut", "immediateRender": false}, 7.3);
+    const unggahPct = {v:0}; tl.fromTo(unggahPct, {v:0}, {v:100, duration:2.0, ease:"power1.inOut", immediateRender:false, onUpdate:() => { document.querySelector("#unggah-pct").textContent = Math.round(unggahPct.v) + "%"; }}, 7.3);
+    tl.set("#unggah-pct", {textContent:"0%"}, 0);
+    tl.to("#unggah-st1", {"opacity": 0, "duration": 0.15}, 9.35);
+    tl.fromTo("#unggah-st2", {"opacity": 0, "x": -8}, {"opacity": 1, "x": 0, "duration": 0.25, "ease": "power2.out", "immediateRender": false}, 9.4);
+    tl.to("#unggah-next", {"opacity": 0, "duration": 0.3}, 9.5);
+    tl.to("#unggah-cam", {"x": -672.0, "y": -648.0, "scale": 1.35, "duration": 1.0, "ease": "power2.inOut"}, 9.9);
+    tl.to("#unggah-cur", {"scale": 0.741, "duration": 1.0, "ease": "power2.inOut"}, 9.9);
+    tl.to("#unggah-cur", {"x": 1398, "y": 942, "duration": 0.9, "ease": "power3.inOut"}, 10.2);
+    tl.to("#unggah-cur svg", {"scale": 0.82, "duration": 0.08, "ease": "power2.out"}, 11.25);
+    tl.to("#unggah-cur svg", {"scale": 1, "duration": 0.16, "ease": "power2.out"}, 11.35);
+    tl.fromTo("#unggah-rip5", {"scale": 0.3, "opacity": 0.9}, {"scale": 1.5, "opacity": 0, "duration": 0.55, "ease": "power2.out", "immediateRender": false}, 11.25);
+    tl.to("#unggah-cam", {"x": 0, "y": 0, "scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 11.8);
+    tl.to("#unggah-cur", {"scale": 1.0, "duration": 1.0, "ease": "power2.inOut"}, 11.8);
+    tl.to("#unggah-cur", {"opacity": 0, "duration": 0.3}, 11.8);
+    tl.fromTo("#unggah-cap0 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.60);
+    tl.fromTo("#unggah-cap1 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.80);
+    tl.fromTo("#unggah-cap2 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 5.00);
+    tl.fromTo("#unggah-cap3 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 7.20);
+    tl.fromTo("#unggah-cap4 .cap-in", {"opacity": 0, "y": 22}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 10.00);
+    tl.fromTo("#unggah-chip", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.5, "ease": "power3.out"}, 0.15);
+    window.__timelines["unggah"] = tl;
+  </script>
+</template>
