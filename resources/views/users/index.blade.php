@@ -20,9 +20,9 @@
         @error('name')<span class="error" role="alert">{{ $message }}</span>@enderror
       </label>
       <label class="field">
-        <span>Email</span>
-        <input type="email" name="email" value="{{ old('email') }}" maxlength="255" required autocomplete="off" @error('email') aria-invalid="true" @enderror>
-        @error('email')<span class="error" role="alert">{{ $message }}</span>@enderror
+        <span>NPP</span>
+        <input type="text" inputmode="numeric" name="npp" value="{{ old('npp') }}" maxlength="20" required autocomplete="off" @error('npp') aria-invalid="true" @enderror>
+        @error('npp')<span class="error" role="alert">{{ $message }}</span>@enderror
       </label>
       <label class="field">
         <span>Kata sandi (min. 8 karakter)</span>
@@ -52,7 +52,7 @@
       <thead>
         <tr>
           <th scope="col">Nama</th>
-          <th scope="col">Email</th>
+          <th scope="col">NPP</th>
           <th scope="col">Peran</th>
           <th scope="col">Status</th>
           <th scope="col">Aksi</th>
@@ -62,7 +62,7 @@
         @foreach($users as $user)
           <tr>
             <td><strong>{{ $user->name }}</strong></td>
-            <td>{{ $user->email }}</td>
+            <td>{{ $user->npp ?? 'Belum ditetapkan' }}</td>
             <td><span class="pill neutral">{{ strtoupper($user->role) }}</span></td>
             <td>
               @if($user->is_active)

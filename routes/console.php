@@ -15,25 +15,25 @@ Artisan::command('serap:buat-admin', function (): int {
     }
 
     $name = $this->ask('Nama admin');
-    $email = mb_strtolower(trim((string) $this->ask('Email admin')));
+    $npp = trim((string) $this->ask('NPP admin'));
     $password = $this->secret('Kata sandi (minimal 12 karakter)');
     $confirmation = $this->secret('Ulangi kata sandi');
     $validator = Validator::make([
-        'name' => $name, 'email' => $email,
+        'name' => $name, 'npp' => $npp,
         'password' => $password, 'password_confirmation' => $confirmation,
     ], [
         'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        'npp' => ['required', 'string', User::NPP_VALIDATION_PATTERN, 'unique:users,npp'],
         'password' => ['required', 'string', 'min:12', 'confirmed'],
     ]);
 
     if ($validator->fails() || strlen((string) $password) > 72) {
-        $this->error('Akun tidak dibuat. Periksa nama, email unik, dan kata sandi (minimal 12 karakter, maksimal 72 byte).');
+        $this->error('Akun tidak dibuat. Periksa nama, NPP unik, dan kata sandi (minimal 12 karakter, maksimal 72 byte).');
 
         return 1;
     }
 
-    User::create($validator->safe()->only(['name', 'email', 'password']) + [
+    User::create($validator->safe()->only(['name', 'npp', 'password']) + [
         'role' => User::ROLE_ADMIN, 'is_active' => true,
     ]);
     $this->info('Akun admin dibuat.');

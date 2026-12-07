@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -22,24 +22,23 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
+            'npp' => ['required', 'string', User::NPP_VALIDATION_PATTERN],
             'password' => ['required', 'string', 'regex:/\A[^\x00]{1,72}\z/'],
         ]);
 
         $ip = (string) $request->ip();
-        $email = Str::lower($credentials['email']);
         $ipKey = 'login:ip:'.hash('sha256', $ip);
-        $accountKey = 'login:account:'.hash('sha256', $email);
+        $accountKey = 'login:account:'.hash('sha256', $credentials['npp']);
 
         if (RateLimiter::tooManyAttempts($accountKey, 5) || RateLimiter::tooManyAttempts($ipKey, 25)) {
             $seconds = max(RateLimiter::availableIn($accountKey), RateLimiter::availableIn($ipKey));
 
             throw ValidationException::withMessages([
-                'email' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik.",
+                'npp' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik.",
             ])->status(429);
         }
 
-        if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], $request->boolean('remember'))) {
+        if (Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
             RateLimiter::clear($accountKey);
             $request->session()->regenerate();
 
@@ -50,8 +49,8 @@ class AuthController extends Controller
         RateLimiter::hit($ipKey, self::LOGIN_DECAY_SECONDS);
 
         return back()
-            ->withInput($request->only('email'))
-            ->withErrors(['email' => 'Email atau kata sandi salah, atau akun dinonaktifkan.']);
+            ->withInput($request->only('npp'))
+            ->withErrors(['npp' => 'NPP atau kata sandi salah, atau akun dinonaktifkan.']);
     }
 
     public function logout(Request $request): RedirectResponse
