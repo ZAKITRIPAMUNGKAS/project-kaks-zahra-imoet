@@ -6,7 +6,7 @@ Satu aplikasi web internal agar operator bisa memperbarui saldo BK, BT, dan BL d
 
 ## Pendekatan
 
-- **Dipilih: monolit web + PostgreSQL.** Django dengan halaman server-rendered, autentikasi/sesi bawaan, dan admin akun; satu deploy aplikasi. Konverter TSV → Excel yang sudah ada tetap tersedia dan tidak dijadikan penyimpanan.
+- **Dipilih: monolit Laravel + PostgreSQL.** Halaman Blade server-rendered, autentikasi berbasis sesi, dan pengelolaan akun oleh admin; satu deploy aplikasi. Konverter TSV → Excel tetap tersedia dan tidak dijadikan penyimpanan. Rencana Laravel menggantikan rencana implementasi Django sebelumnya.
 - **Tidak dipilih: SPA + API.** Perlu autentikasi lintas komponen dan dua deploy, tanpa kebutuhan konsumen API lain yang disebutkan.
 - **Tidak dipilih: aplikasi lokal satu operator.** Tidak memenuhi akses dan riwayat bersama.
 
