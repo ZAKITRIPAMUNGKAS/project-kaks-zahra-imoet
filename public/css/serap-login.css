@@ -1,0 +1,258 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+.auth-body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #0f1f2e;
+  background: #fbfdfd;
+  -webkit-font-smoothing: antialiased;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: 760fr 776fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Brand panel ---------- */
+.login-brand {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(180deg, #003841 0%, #00525e 50%, #0e7281 100%);
+  min-height: 640px;
+}
+.login-cloud {
+  position: absolute;
+  top: 70px;
+  right: 6.58%;
+  width: 210px;
+  height: auto;
+}
+.login-contour {
+  position: absolute;
+  right: 0;
+  top: 54.6875%;
+  width: 100%;
+  max-height: 40%;
+  object-fit: cover;
+  object-position: right top;
+  opacity: .28;
+  pointer-events: none;
+}
+.login-candi {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.login-brand-body {
+  position: relative;
+  padding: clamp(96px, 19.53125vh, 200px) 0 0 72px;
+  max-width: 640px;
+}
+.login-logo { display: block; height: 60px; width: auto; }
+.login-product {
+  margin: clamp(38px, 6.8359375vh, 70px) 0 0;
+  font-size: 64px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.login-tagline {
+  margin: 11px 0 0;
+  max-width: 520px;
+  font-size: 21px;
+  line-height: 25px;
+  color: #d6eef2;
+}
+.login-points {
+  list-style: none;
+  margin: 44px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.login-points li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.login-points li::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59a4a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+
+/* ---------- Form panel ---------- */
+.login-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(110px, 24.4140625vh, 250px) clamp(32px, 9.6354vw, 148px) 48px;
+  background:
+    url("/images/serap/latar.webp") right bottom / 100% auto no-repeat,
+    #fbfdfe;
+}
+.login-form-wrap { width: 100%; max-width: 480px; }
+.login-title {
+  margin: 0;
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #101b29;
+}
+.login-sub { margin: 9px 0 0; font-size: 17px; line-height: 21px; color: #3d5362; }
+
+.login-error {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid #e3a6a0;
+  border-left: 4px solid #c4382d;
+  border-radius: 8px;
+  background: #fdf1f0;
+  color: #8a1f17;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.login-error p { margin: 0; }
+.login-error p + p { margin-top: 4px; }
+
+form { margin-top: 33px; }
+.field + .field { margin-top: 26px; }
+.field label { display: block; margin-bottom: 7px; font-size: 14px; line-height: 17px; font-weight: 600; color: #101b29; }
+.control { position: relative; }
+.control .ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  fill: none;
+  stroke: #31475a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.control input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 44px;
+  font: inherit;
+  font-size: 15px;
+  color: #101b29;
+  background: #fff;
+  border: 1px solid #d5dfe4;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(11, 27, 43, .04);
+}
+.control input::placeholder { color: #8796a3; }
+.control input[aria-invalid="true"] { border-color: #c4382d; }
+.control input:focus-visible,
+.remember input:focus-visible,
+.login-submit:focus-visible {
+  outline: 3px solid rgba(14, 109, 122, .35);
+  outline-offset: 1px;
+  border-color: #0e6d7a;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+  font-size: 15px;
+  color: #1b2d3d;
+  cursor: pointer;
+}
+.remember input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  background: #fff;
+  border: 1.5px solid #9fb0bb;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.remember input:checked {
+  border-color: #0e6d7a;
+  background: #0e6d7a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.login-submit {
+  width: 100%;
+  height: 40px;
+  margin-top: 30px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: #0c6f7d;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.login-submit:hover { background: #0b5d69; }
+
+.login-note { margin: clamp(28px, 13.67vh, 140px) 0 0; font-size: 14px; color: #3d5362; }
+.login-copy { margin: 40px 0 0; font-size: 14px; color: #7a8d99; }
+
+/* ---------- Tablet / mobile ---------- */
+@media (max-width: 1100px) {
+  .login-panel { padding-left: 64px; padding-right: 64px; }
+  .login-brand-body { padding-left: 48px; }
+  .login-product { font-size: 52px; }
+}
+
+@media (max-width: 800px) {
+  .login { grid-template-columns: 1fr; }
+  .login-brand { min-height: 0; padding-bottom: 150px; }
+  .login-brand-body { padding: 36px 24px 0; }
+  .login-logo { height: 44px; }
+  .login-product { margin-top: 28px; font-size: 44px; }
+  .login-tagline { font-size: 17px; }
+  .login-points { margin-top: 28px; gap: 14px; }
+  .login-points li { font-size: 16px; }
+  .login-cloud { top: 24px; right: 12px; width: 120px; }
+  .login-contour { top: 40%; }
+  .login-panel { padding: 36px 24px 32px; background-size: 140% auto; }
+  .login-title { font-size: 30px; }
+  .login-note { margin-top: 32px; }
+  .login-copy { margin-top: 56px; }
+}
+
+@media (max-width: 540px) {
+  .login-brand { padding-bottom: 104px; }
+  .login-brand-body { padding-top: 24px; }
+  .login-logo { height: 34px; }
+  .login-product { margin-top: 17px; font-size: 38px; }
+  .login-tagline { max-width: 34ch; }
+  .login-points { display: none; }
+  .login-candi { left: auto; right: 0; width: 75%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .control input, .login-submit { transition: border-color .15s, background-color .15s; }
+}
