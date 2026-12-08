@@ -309,3 +309,60 @@ form { margin-top: 24px; }
 @media (prefers-reduced-motion: reduce) {
   .login-brand-body, .login-form-wrap { animation: none !important; }
 }
+
+/* ---------- Login Loading State ---------- */
+@keyframes serapSpin {
+  to { transform: rotate(360deg); }
+}
+
+.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: serapSpin 650ms linear infinite;
+}
+
+.login-submit.is-loading .login-spinner { display: inline-block; }
+.login-submit.is-loading { opacity: .88; cursor: wait; }
+
+.login-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  place-items: center;
+  background: rgb(0 56 65 / .28);
+  backdrop-filter: blur(3px);
+}
+
+.login-loader.is-active { display: grid; }
+
+.login-loader-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: #fff;
+  color: #101b29;
+  font-weight: 600;
+  box-shadow: 0 18px 42px -12px rgb(16 27 41 / .28);
+}
+
+.login-loader-card .login-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-color: rgb(12 111 125 / .2);
+  border-top-color: #fb8411;
+}

@@ -166,8 +166,37 @@
   });
 </script>
 @endauth
+<div class="serap-progress" id="serap-progress" aria-hidden="true"></div>
+<div class="serap-loader-pill" id="serap-loader" role="status" aria-live="polite" aria-hidden="true">
+  <span class="serap-loader-spin" aria-hidden="true"></span>
+  <span>Memuat data...</span>
+</div>
 <script>
 (() => {
+  const bar = document.getElementById('serap-progress');
+  const pill = document.getElementById('serap-loader');
+  const showLoad = () => {
+    bar?.classList.add('is-active');
+    pill?.classList.add('is-active');
+    pill?.setAttribute('aria-hidden', 'false');
+  };
+  const hideLoad = () => {
+    bar?.classList.remove('is-active');
+    pill?.classList.remove('is-active');
+    pill?.setAttribute('aria-hidden', 'true');
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    const href = a.getAttribute('href') || '';
+    if (href.startsWith('#') || href.includes('/ekspor/')) return;
+    if (a.origin === window.location.origin) showLoad();
+  });
+  document.addEventListener('submit', (e) => {
+    if (!e.defaultPrevented) showLoad();
+  });
+  window.addEventListener('pageshow', hideLoad);
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   const targets = document.querySelectorAll('.content .panel, .content .serap-insight, .content .serap-balance');
   const vh = window.innerHeight || 900;
