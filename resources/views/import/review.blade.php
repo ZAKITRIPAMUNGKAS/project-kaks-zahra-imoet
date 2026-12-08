@@ -135,8 +135,9 @@
       <table class="ledger-table">
         <thead>
           <tr>
-            <th scope="col">Kode</th>
-            <th scope="col">Nama akun</th>
+            <th scope="col">Task</th>
+            <th scope="col">SL</th>
+            <th scope="col">Nama SL</th>
             <th scope="col" class="numeric">Saldo tersedia</th>
             <th scope="col">Sumber saldo</th>
           </tr>
@@ -144,7 +145,8 @@
         <tbody>
           @forelse($draft->preview_rows ?? [] as $row)
             <tr>
-              <td class="account-code">{{ $row['rekap_code'] }}@if(!empty($row['efs_task_number']) && $row['efs_task_number'] !== $row['rekap_code']) <span class="muted">({{ $row['efs_task_number'] }})</span>@endif</td>
+              <td class="account-code">{{ $row['efs_task_number'] ?: '—' }}</td>
+              <td class="account-code">{{ $row['rekap_code'] }}</td>
               <td>{{ $row['account_name'] }}</td>
               <td class="numeric amount">Rp {{ number_format((float) $row['balance_after_journal'], 0, ',', '.') }}</td>
               <td class="provenance">
@@ -158,7 +160,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="4" class="muted" style="text-align: center; padding: 1.5rem;">Tidak ada baris pratinjau.</td></tr>
+            <tr><td colspan="5" class="muted" style="text-align: center; padding: 1.5rem;">Tidak ada baris pratinjau.</td></tr>
           @endforelse
         </tbody>
       </table>
