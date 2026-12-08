@@ -52,11 +52,41 @@
           <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
           <span>Ingat saya di perangkat ini</span>
         </label>
-        <button type="submit" class="login-submit">Masuk</button>
+        <button type="submit" class="login-submit" id="login-submit-btn">
+          <span class="login-spinner" aria-hidden="true"></span>
+          <span class="login-submit-label">Masuk</span>
+        </button>
       </form>
       <p class="login-note">Gunakan akun internal yang diberikan administrator.</p>
     </div>
     <p class="login-copy">© {{ date('Y') }} PT Bank Negara Indonesia (Persero) Tbk</p>
   </section>
 </main>
+<div class="login-loader" id="login-loader" role="status" aria-live="polite" aria-hidden="true">
+  <div class="login-loader-card">
+    <span class="login-spinner" aria-hidden="true"></span>
+    <span>Memverifikasi akun...</span>
+  </div>
+</div>
+<script>
+(() => {
+  const form = document.querySelector('form[action*="login"]');
+  const btn = document.getElementById('login-submit-btn');
+  const label = btn?.querySelector('.login-submit-label');
+  const loader = document.getElementById('login-loader');
+  if (!form || !btn || !loader) return;
+  form.addEventListener('submit', () => {
+    btn.classList.add('is-loading');
+    if (label) label.textContent = 'Memproses...';
+    loader.classList.add('is-active');
+    loader.setAttribute('aria-hidden', 'false');
+  });
+  window.addEventListener('pageshow', () => {
+    btn.classList.remove('is-loading');
+    if (label) label.textContent = 'Masuk';
+    loader.classList.remove('is-active');
+    loader.setAttribute('aria-hidden', 'true');
+  });
+})();
+</script>
 @endsection
