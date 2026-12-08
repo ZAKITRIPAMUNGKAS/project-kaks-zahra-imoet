@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BudgetGroupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MappingController;
@@ -39,6 +40,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/pemetaan', [MappingController::class, 'index'])->name('mapping.index');
         Route::post('/pemetaan', [MappingController::class, 'store'])->name('mapping.store');
+        Route::get('/grup-anggaran', [BudgetGroupController::class, 'index'])->name('groups.index');
+        Route::post('/grup-anggaran', [BudgetGroupController::class, 'store'])->name('groups.store');
+        Route::delete('/grup-anggaran/{group}', [BudgetGroupController::class, 'destroy'])->name('groups.destroy');
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');
         Route::post('/pemetaan/{mapping}/aktifkan', [MappingController::class, 'activate'])->name('mapping.activate');
         Route::get('/akun', [UserController::class, 'index'])->name('users.index');

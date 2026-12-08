@@ -67,6 +67,10 @@
             <x-icon name="shield-check" />
             <span>Akses &amp; peran</span>
           </a>
+          <a class="serap-nav-link" href="{{ route('groups.index') }}" @if(request()->routeIs('groups.*')) aria-current="page" @endif>
+            <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+            <span>Grup anggaran</span>
+          </a>
           <a class="serap-nav-link" href="{{ route('activity.index') }}" @if(request()->routeIs('activity.*')) aria-current="page" @endif>
             <x-icon name="clipboard-list" />
             <span>Log aktivitas</span>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BudgetGroup;
 use App\Models\Snapshot;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -78,6 +79,41 @@ class ExcelExporter
         $sheet->freezePane('A2');
         foreach (range('A', 'H') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $groups = BudgetGroup::where('category', $snapshot->category)->orderBy('name')->get();
+        if ($groups->isNotEmpty()) {
+            $groupSheet = $spreadsheet->createSheet();
+            $groupSheet->setTitle('Ringkasan Grup');
+            $groupSheet->setCellValue('A1', 'Nama Grup');
+            $groupSheet->setCellValue('B1', 'Kode Anggaran Tergabung');
+            $groupSheet->setCellValue('C1', 'Jumlah Anggaran');
+            $groupSheet->setCellValue('D1', 'Total Saldo Gabungan');
+            $groupSheet->getStyle('A1:D1')->applyFromArray([
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0C6F7D']],
+            ]);
+
+            $gRow = 2;
+            foreach ($groups as $group) {
+                $codes = $group->rekap_codes ?? [];
+                $combined = $group->combinedBalance($snapshot->rows);
+                $groupSheet->setCellValueExplicit("A{$gRow}", (string) $group->name, DataType::TYPE_STRING);
+                $groupSheet->setCellValueExplicit("B{$gRow}", implode(', ', $codes), DataType::TYPE_STRING);
+                $groupSheet->setCellValue("C{$gRow}", count($codes));
+                $groupSheet->setCellValue("D{$gRow}", (float) $combined);
+                $gRow++;
+            }
+
+            if ($gRow > 2) {
+                $lastG = $gRow - 1;
+                $groupSheet->getStyle("D2:D{$lastG}")->getNumberFormat()->setFormatCode('#,##0.00');
+                $groupSheet->getStyle("D2:D{$lastG}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            }
+            $groupSheet->freezePane('A2');
+            foreach (range('A', 'D') as $col) {
+                $groupSheet->getColumnDimension($col)->setAutoSize(true);
+            }
         }
 
         $tempPath = tempnam(sys_get_temp_dir(), 'sse_export_');

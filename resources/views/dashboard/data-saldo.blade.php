@@ -34,6 +34,39 @@
   @endforeach
 </nav>
 
+@if(isset($groupRows) && $groupRows->isNotEmpty())
+<section class="panel ledger" style="margin-bottom: 1.25rem;" aria-labelledby="group-summary-title">
+  <header class="section-head">
+    <div>
+      <h2 id="group-summary-title">Ringkasan grup anggaran</h2>
+      <p class="muted">Gabungan beberapa anggaran yang dijadikan satu grup.</p>
+    </div>
+  </header>
+  <div class="table-scroller" tabindex="0">
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th scope="col">Kategori</th>
+          <th scope="col">Nama grup</th>
+          <th scope="col">Anggaran tergabung</th>
+          <th scope="col" class="numeric">Total gabungan</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach($groupRows as $gr)
+          <tr>
+            <td><strong>{{ $gr['category'] }}</strong></td>
+            <td><strong>{{ $gr['name'] }}</strong></td>
+            <td>{{ implode(', ', $gr['rekap_codes']) }}</td>
+            <td class="numeric amount">Rp {{ number_format((float) $gr['combined_balance'], 2, ',', '.') }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endif
+
 <section class="panel ledger" aria-labelledby="data-saldo-title">
   <header class="section-head">
     <div>
