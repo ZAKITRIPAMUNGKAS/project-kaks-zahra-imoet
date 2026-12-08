@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>@yield('title', 'Serap — Pantau sisa anggaran')</title>
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/serap/bni.svg') }}">
 <link rel="stylesheet" href="{{ asset('css/midnight.css') }}">
 <link rel="stylesheet" href="{{ asset('css/serap-shell.css') }}">
 <link rel="stylesheet" href="{{ asset('css/serap-motion.css') }}">
