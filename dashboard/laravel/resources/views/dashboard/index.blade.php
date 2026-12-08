@@ -111,7 +111,7 @@
       @if($source !== '')<input type="hidden" name="source" value="{{ $source }}">@endif
       <label class="search">
         <x-icon name="search" />
-        <span class="sr-only">Cari kode atau nama akun</span>
+        <span class="sr-only">Cari Task, SL, atau Nama SL</span>
         <input type="search" name="q" value="{{ $search }}" placeholder="Cari akun">
       </label>
     </form>
@@ -121,33 +121,23 @@
     <table class="ledger-table">
       <thead>
         <tr>
-          <th scope="col">Kode</th>
-          <th scope="col">Nama akun</th>
-          <th scope="col" class="numeric">Saldo tersedia</th>
-          <th scope="col">Sumber saldo</th>
+          <th scope="col">Task</th>
+          <th scope="col">SL</th>
+          <th scope="col">Nama SL</th>
         </tr>
       </thead>
       <tbody>
         @forelse($rows as $row)
-          @php
-            $sourceLabel = match ($row->source) {
-              'efs' => 'EFS setelah jurnal',
-              'carried_forward' => 'Dibawa dari basis',
-              default => 'Rekap awal',
-            };
-          @endphp
           <tr>
-            <td class="account-code">{{ $row->rekap_code }}@if($row->efs_task_number && $row->efs_task_number !== $row->rekap_code) <span class="muted">({{ $row->efs_task_number }})</span>@endif</td>
+            <td class="account-code">{{ $row->efs_task_number ?: '—' }}</td>
+            <td class="account-code">{{ $row->rekap_code }}</td>
             <td>
               <a href="{{ route('balances.detail', ['snapshot' => $snapshot, 'row' => $row->id]) }}">{{ $row->account_name }}</a>
-              <span class="muted provenance-inline">{{ $sourceLabel }}</span>
             </td>
-            <td class="numeric amount">{{ \App\Support\Rupiah::format($row->balance_after_journal) }}</td>
-            <td class="provenance">{{ $sourceLabel }}</td>
           </tr>
         @empty
           <tr>
-            <td colspan="4" class="muted" style="text-align: center; padding: 2rem;">Tidak ada akun yang cocok atau belum ada saldo terbit.</td>
+            <td colspan="3" class="muted" style="text-align: center; padding: 2rem;">Tidak ada akun yang cocok atau belum ada saldo terbit.</td>
           </tr>
         @endforelse
       </tbody>
