@@ -66,7 +66,7 @@ return new class extends Migration
             $table->foreignId('acknowledged_by')->nullable()->constrained('users');
             $table->timestamp('acknowledged_at')->nullable();
             $table->foreignId('published_by')->constrained('users');
-            $table->timestamp('published_at');
+            $table->timestamp('published_at')->useCurrent();
             $table->timestamps();
 
             $table->unique(['category', 'period', 'version_number']);
