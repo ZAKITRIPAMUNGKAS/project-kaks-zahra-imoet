@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BudgetGroup;
 use App\Models\CategoryState;
 use App\Models\Snapshot;
 use App\Models\SnapshotRow;
@@ -194,11 +195,33 @@ class DashboardController extends Controller
                 || str_contains(mb_strtolower($item['account_name']), $q);
         })->values();
 
+        $groupRows = collect();
+        $codeToGroups = [];
+        $groupsQuery = BudgetGroup::orderBy('category')->orderBy('name');
+        if ($category !== 'ALL') {
+            $groupsQuery->where('category', $category);
+        }
+        foreach ($groupsQuery->get() as $group) {
+            $snap = $states[$group->category]?->activeSnapshot;
+            $activeCatRows = $snap?->rows ?? collect();
+            $groupRows->push([
+                'category' => $group->category,
+                'name' => $group->name,
+                'rekap_codes' => $group->rekap_codes ?? [],
+                'combined_balance' => $group->combinedBalance($activeCatRows),
+            ]);
+            foreach ($group->rekap_codes ?? [] as $code) {
+                $codeToGroups["{$group->category}:{$code}"][] = $group->name;
+            }
+        }
+
         return view('dashboard.data-saldo', [
             'category' => $category,
             'search' => $search,
             'counts' => $counts,
             'rows' => $filtered,
+            'groupRows' => $groupRows,
+            'codeToGroups' => $codeToGroups,
         ]);
     }
 
