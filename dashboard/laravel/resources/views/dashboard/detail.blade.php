@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('title', $account->account_name . ' — Serap')
 
+@section('crumb', 'Detail akun')
+
 @section('content')
 <header class="page-head">
   <div>
@@ -39,34 +41,36 @@
   </section>
 </div>
 
-@if($account->metrics)
-  <section class="panel" aria-labelledby="komponen-efs">
-    <header class="card-head"><h2 id="komponen-efs">Komponen EFS</h2></header>
-    <dl class="compare-list">
-      @foreach($account->metrics as $label => $amount)
-        <div class="compare-row"><dt>{{ $label }}</dt><dd class="numeric">{{ \App\Support\Rupiah::format($amount) }}</dd></div>
-      @endforeach
-    </dl>
-  </section>
-@endif
-
-<section class="panel ledger" aria-labelledby="riwayat-akun">
-  <header class="section-head"><div><h2 id="riwayat-akun">Riwayat saldo akun</h2><p class="muted">Versi terbit untuk kode {{ $account->rekap_code }} di kategori {{ $snapshot->category }}.</p></div></header>
-  <div class="table-scroller" tabindex="0" aria-label="Riwayat saldo akun">
-    <table class="ledger-table">
-      <thead><tr><th scope="col">Periode</th><th scope="col">Versi</th><th scope="col" class="numeric">Saldo tersedia</th><th scope="col">Status</th></tr></thead>
-      <tbody>
-        @foreach($history as $entry)
-          <tr>
-            <td>{{ $entry->snapshot->period === 'initial' ? 'Rekap awal' : $entry->snapshot->period }}</td>
-            <td><a href="{{ route('balances.detail', ['snapshot' => $entry->snapshot_id, 'row' => $entry->id]) }}" @if($entry->id === $account->id) aria-current="page" @endif>{{ $entry->snapshot->versionLabel() }}</a></td>
-            <td class="numeric">{{ \App\Support\Rupiah::format($entry->balance_after_journal) }}</td>
-            <td><span class="pill {{ $entry->snapshot->is_active ? 'success' : 'neutral' }}">{{ $entry->snapshot->is_active ? 'Aktif pada periode' : 'Tersimpan' }}</span></td>
-          </tr>
+<div class="account-breakdown">
+  @if($account->metrics)
+    <section class="panel" aria-labelledby="komponen-efs">
+      <header class="card-head"><h2 id="komponen-efs">Komponen EFS</h2></header>
+      <dl class="compare-list">
+        @foreach($account->metrics as $label => $amount)
+          <div class="compare-row"><dt>{{ $label }}</dt><dd class="numeric">{{ \App\Support\Rupiah::format($amount) }}</dd></div>
         @endforeach
-      </tbody>
-    </table>
-  </div>
-  {{ $history->links() }}
-</section>
+      </dl>
+    </section>
+  @endif
+
+  <section class="panel ledger" aria-labelledby="riwayat-akun">
+    <header class="section-head"><div><h2 id="riwayat-akun">Riwayat saldo akun</h2><p class="muted">Versi terbit untuk kode {{ $account->rekap_code }} di kategori {{ $snapshot->category }}.</p></div></header>
+    <div class="table-scroller" tabindex="0" aria-label="Riwayat saldo akun">
+      <table class="ledger-table">
+        <thead><tr><th scope="col">Periode</th><th scope="col">Versi</th><th scope="col" class="numeric">Saldo tersedia</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          @foreach($history as $entry)
+            <tr>
+              <td>{{ $entry->snapshot->period === 'initial' ? 'Rekap awal' : $entry->snapshot->period }}</td>
+              <td><a href="{{ route('balances.detail', ['snapshot' => $entry->snapshot_id, 'row' => $entry->id]) }}" @if($entry->id === $account->id) aria-current="page" @endif>{{ $entry->snapshot->versionLabel() }}</a></td>
+              <td class="numeric">{{ \App\Support\Rupiah::format($entry->balance_after_journal) }}</td>
+              <td><span class="pill {{ $entry->snapshot->is_active ? 'success' : 'neutral' }}">{{ $entry->snapshot->is_active ? 'Aktif pada periode' : 'Tersimpan' }}</span></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+    {{ $history->links() }}
+  </section>
+</div>
 @endsection

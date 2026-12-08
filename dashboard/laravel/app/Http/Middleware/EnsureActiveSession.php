@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,7 @@ class EnsureActiveSession
     {
         $user = $request->user();
 
-        if ($user !== null && ! $user->is_active) {
+        if ($user !== null && (! $user->is_active || ! in_array($user->role, User::ROLES, true))) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

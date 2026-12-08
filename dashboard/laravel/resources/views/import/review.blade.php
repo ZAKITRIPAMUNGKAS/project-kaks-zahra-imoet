@@ -1,181 +1,168 @@
 @extends('layouts.app')
-@section('title', "Tinjau Draf {$draft->category} — Saldo SSE")
+@section('title', "Tinjau Saldo {$draft->category} — Saldo SSE")
+@section('crumb', 'Tinjau saldo')
 
 @section('content')
 @php
-  $recon = $draft->reconciliation ?? [];
-  $blockingErrors = $draft->blocking_errors ?? [];
-  $previewRows = $draft->preview_rows ?? [];
-  $parents = $recon['parents'] ?? [];
-  $hasDiff = (bool) ($recon['has_hierarchy_difference'] ?? false);
-  $sourceLabels = ['efs' => 'EFS', 'rekap' => 'Rekap', 'carried_forward' => 'Dibawa dari basis'];
+  $rec = $draft->reconciliation ?? [];
+  $hasDiff = (bool) ($rec['has_hierarchy_difference'] ?? false);
+  $totalPublished = $rec['total_published'] ?? ($rec['total_detail_after'] ?? '0.00');
+  $efsCount = collect($draft->preview_rows ?? [])->where('source', 'efs')->count();
+  $carriedCount = collect($draft->preview_rows ?? [])->where('source', 'carried_forward')->count();
 @endphp
-<header class="page-head">
-  <div>
-    <h1>Tinjau draf {{ $draft->kind === 'efs' ? 'EFS' : 'rekap' }} {{ $draft->category }}</h1>
-    <p class="muted">
-      Periode {{ $draft->period }}
-      @if($draft->effective_on) · Efektif {{ $draft->effective_on->format('d M Y') }} @endif
-      · {{ $draft->source_filename }}
-      · Dibuat oleh {{ $draft->creator?->name ?? '—' }}
-    </p>
-  </div>
-  <div class="page-actions">
-    @if($draft->status === 'published')
-      <span class="pill neutral">Diterbitkan</span>
-    @elseif($draft->status === 'blocked' || !empty($blockingErrors))
-      <span class="pill error">Terblokir</span>
-    @else
-      <span class="pill success">Siap diterbitkan</span>
-    @endif
-    <a class="button secondary" href="{{ $draft->kind === 'efs' ? route('import.efs', ['category' => $draft->category]) : route('import.rekap', ['category' => $draft->category]) }}">Kembali</a>
-  </div>
-</header>
 
-@if(!empty($blockingErrors))
-  <div class="notice error" role="alert" style="margin-bottom: 1rem;">
+<section class="workflow" aria-label="Alur impor saldo">
+  <header class="page-head">
     <div>
-      <strong>Draf tidak dapat diterbitkan ({{ count($blockingErrors) }} kesalahan)</strong>
-      <ul style="margin: .35rem 0 0; padding-left: 1.2rem;">
-        @foreach($blockingErrors as $blockingError)
-          <li>{{ is_array($blockingError) ? json_encode($blockingError, JSON_UNESCAPED_UNICODE) : $blockingError }}</li>
-        @endforeach
-      </ul>
+      <h1>Tinjau saldo {{ $draft->category }}</h1>
+      <p class="muted">
+        {{ $draft->period }}
+        @if($draft->effective_on) · Tanggal efektif {{ $draft->effective_on->format('d M Y') }} @endif
+      </p>
     </div>
-  </div>
-@endif
-
-<section class="panel" style="margin-bottom: 1rem;">
-  <header class="section-head"><h2>Ringkasan &amp; rekonsiliasi</h2></header>
-  <dl class="stack" style="margin: 0;">
-    <div class="row-actions"><dt class="muted">Pemetaan</dt><dd style="margin:0;">{{ $draft->mappingVersion ? 'v' . $draft->mappingVersion->version_number : '—' }}</dd></div>
-    <div class="row-actions"><dt class="muted">Basis snapshot</dt><dd style="margin:0;">{{ $draft->basisSnapshot ? $draft->basisSnapshot->period . ' · ' . $draft->basisSnapshot->versionLabel() : 'Tidak ada' }}</dd></div>
-    @if(isset($recon['total_published']))
-      <div class="row-actions"><dt class="muted">Total saldo diterbitkan</dt><dd class="numeric" style="margin:0;">{{ $recon['total_published'] }}</dd></div>
-    @endif
-    <div class="row-actions"><dt class="muted">Total rincian (setelah jurnal)</dt><dd class="numeric" style="margin:0;">{{ $recon['total_detail_after'] ?? '—' }}</dd></div>
-    <div class="row-actions"><dt class="muted">Total induk (setelah jurnal)</dt><dd class="numeric" style="margin:0;">{{ $recon['total_parent_after'] ?? '—' }}</dd></div>
-    <div class="row-actions"><dt class="muted">Selisih rincian − induk</dt><dd class="numeric" style="margin:0;">{{ $recon['difference_after'] ?? '—' }}</dd></div>
-  </dl>
-</section>
-
-@if($hasDiff)
-  <div class="notice warning" style="margin-bottom: 1rem;">
-    <div>
-      <strong>Terdapat selisih antara saldo induk dan jumlah rincian.</strong>
-      <p>Tinjau tabel rekonsiliasi di bawah. Penerbitan memerlukan pengakuan selisih.</p>
+    <div class="page-actions">
+      @if($draft->status === 'published')
+        <span class="pill success">Sudah diterbitkan</span>
+      @elseif(!empty($draft->blocking_errors))
+        <span class="pill error">Terblokir ({{ count($draft->blocking_errors) }})</span>
+      @else
+        <span class="pill neutral">Draf · #{{ $draft->id }}</span>
+      @endif
     </div>
-  </div>
-@endif
+  </header>
 
-@if(!empty($parents))
-  <section class="panel ledger" style="margin-bottom: 1rem;">
-    <header class="section-head"><h2>Rekonsiliasi induk ↔ rincian</h2></header>
+  <ol class="stepper" aria-label="Tahap impor">
+    <li data-state="done"><span class="step-index">1</span><span>Unggah</span></li>
+    <li data-state="done"><span class="step-index">2</span><span>Pemetaan</span></li>
+    <li @if($draft->status !== 'published') aria-current="step" @else data-state="done" @endif><span class="step-index">3</span><span>Tinjau</span></li>
+    <li @if($draft->status === 'published') aria-current="step" @else data-state="upcoming" @endif><span class="step-index">4</span><span>Terbitkan</span></li>
+  </ol>
+
+  @if(!empty($draft->blocking_errors))
+    <div class="notice error" role="alert" style="margin-bottom: 1rem;">
+      <x-icon name="triangle-alert" />
+      <div>
+        <strong>Penerbitan diblokir karena kesalahan berikut:</strong>
+        <ul style="margin: .5rem 0 0; padding-left: 1.25rem;">
+          @foreach($draft->blocking_errors as $err)
+            <li>{{ $err }}</li>
+          @endforeach
+        </ul>
+      </div>
+    </div>
+  @endif
+
+  <div class="bento review-body">
+    <section class="balance-hero" aria-labelledby="review-balance-title">
+      <h2 class="hero-label" id="review-balance-title">Saldo yang akan diterbitkan</h2>
+      <p class="hero-amount numeric">Rp {{ number_format((float) $totalPublished, 0, ',', '.') }}</p>
+      <p class="hero-meta">Jumlah rincian {{ $draft->category }} setelah jurnal</p>
+      <p class="hero-detail">
+        <x-icon name="file-text" />
+        {{ $efsCount }} saldo diperbarui · {{ $carriedCount }} dibawa dari basis
+      </p>
+    </section>
+
+    <section class="panel reconcile-panel" aria-labelledby="compare-title">
+      @if(!empty($rec['parents']))
+        @php($firstParent = $rec['parents'][0])
+        <h2 id="compare-title">Rekonsiliasi <span class="muted">· Induk {{ $firstParent['task_number'] }}</span></h2>
+        <dl class="compare-list">
+          <div class="compare-row"><dt>Saldo induk</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['parent_after'], 0, ',', '.') }}</dd></div>
+          <div class="compare-row"><dt>Jumlah rincian</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['detail_sum_after'], 0, ',', '.') }}</dd></div>
+          <div class="compare-row difference"><dt>Selisih</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['difference_after'], 0, ',', '.') }}</dd></div>
+        </dl>
+        <p class="muted formula">Jumlah rincian dikurangi saldo induk.</p>
+      @else
+        <h2 id="compare-title">Rekonsiliasi</h2>
+        <dl class="compare-list">
+          <div class="compare-row"><dt>Jumlah baris</dt><dd class="numeric">{{ count($draft->preview_rows ?? []) }}</dd></div>
+          <div class="compare-row"><dt>Total rincian</dt><dd class="numeric">Rp {{ number_format((float) $totalPublished, 0, ',', '.') }}</dd></div>
+        </dl>
+        <p class="muted formula">Tidak ada baris induk pada berkas ini.</p>
+      @endif
+    </section>
+  </div>
+
+  @if($hasDiff)
+    <div class="notice warning" style="margin-top: 1rem;">
+      <x-icon name="triangle-alert" />
+      <div>
+        <strong>Saldo induk dan rincian tidak sama.</strong>
+        <p>Saldo terbit memakai jumlah rincian. Nilai induk tetap tercatat sebagai pembanding dan tidak ikut dijumlahkan.</p>
+      </div>
+    </div>
+  @endif
+
+  @if($draft->canPublish())
+    <form method="POST" action="{{ route('import.publish', $draft) }}">
+      @csrf
+      @if($hasDiff)
+        <section class="panel review-control" aria-labelledby="control-title" style="margin-top: 1rem;">
+          <div>
+            <h2 id="control-title">Pengakuan selisih</h2>
+            <p class="muted" id="ack-note">Pengakuan dicatat bersama akun admin dan waktu penerbitan.</p>
+          </div>
+          <label class="check-row">
+            <input id="acknowledge" type="checkbox" name="acknowledge_differences" value="1" required aria-describedby="ack-note"
+              onchange="document.getElementById('publish-btn').disabled = !this.checked;">
+            <span>Saya sudah memeriksa dan memahami selisih ini.</span>
+          </label>
+        </section>
+      @endif
+
+      <footer class="action-bar" style="margin-top: 1rem;">
+        <a class="button secondary" href="{{ route('import.efs', ['category' => $draft->category]) }}">
+          <x-icon name="arrow-left" />Kembali
+        </a>
+        <div class="publish-guard">
+          @if($hasDiff)
+            <p class="muted">Centang pengakuan untuk melanjutkan.</p>
+          @endif
+          <button type="submit" id="publish-btn" class="button primary" @if($hasDiff) disabled @endif>
+            Terbitkan saldo <x-icon name="arrow-right" />
+          </button>
+        </div>
+      </footer>
+    </form>
+  @endif
+
+  <section class="panel ledger" style="margin-top: 1.25rem;">
+    <header class="section-head">
+      <div><h2>Pratinjau baris saldo</h2><p class="muted">Kode, nilai sebelum/sesudah jurnal, dan sumber setiap akun.</p></div>
+    </header>
     <div class="table-scroller" tabindex="0">
       <table class="ledger-table">
         <thead>
           <tr>
-            <th scope="col">Task</th>
-            <th scope="col">Nama</th>
-            <th scope="col" class="numeric">Induk sebelum</th>
-            <th scope="col" class="numeric">Σ rincian sebelum</th>
-            <th scope="col" class="numeric">Selisih sebelum</th>
-            <th scope="col" class="numeric">Induk sesudah</th>
-            <th scope="col" class="numeric">Σ rincian sesudah</th>
-            <th scope="col" class="numeric">Selisih sesudah</th>
-            <th scope="col" class="numeric">Rincian</th>
+            <th scope="col">Kode</th>
+            <th scope="col">Nama akun</th>
+            <th scope="col" class="numeric">Saldo tersedia</th>
+            <th scope="col">Sumber saldo</th>
           </tr>
         </thead>
         <tbody>
-          @foreach($parents as $parent)
+          @forelse($draft->preview_rows ?? [] as $row)
             <tr>
-              <td>{{ $parent['task_number'] ?? '' }}</td>
-              <td>{{ $parent['task_name'] ?? '' }}</td>
-              <td class="numeric">{{ $parent['parent_before'] ?? '' }}</td>
-              <td class="numeric">{{ $parent['detail_sum_before'] ?? '' }}</td>
-              <td class="numeric">{{ $parent['difference_before'] ?? '' }}</td>
-              <td class="numeric">{{ $parent['parent_after'] ?? '' }}</td>
-              <td class="numeric">{{ $parent['detail_sum_after'] ?? '' }}</td>
-              <td class="numeric">
-                @if(bccomp((string) ($parent['difference_after'] ?? '0'), '0', 2) !== 0)
-                  <span class="pill warning">{{ $parent['difference_after'] }}</span>
+              <td class="account-code">{{ $row['rekap_code'] }}@if(!empty($row['efs_task_number']) && $row['efs_task_number'] !== $row['rekap_code']) <span class="muted">({{ $row['efs_task_number'] }})</span>@endif</td>
+              <td>{{ $row['account_name'] }}</td>
+              <td class="numeric amount">Rp {{ number_format((float) $row['balance_after_journal'], 0, ',', '.') }}</td>
+              <td class="provenance">
+                @if($row['source'] === 'efs')
+                  EFS setelah jurnal
+                @elseif($row['source'] === 'carried_forward')
+                  Dibawa dari basis
                 @else
-                  {{ $parent['difference_after'] ?? '' }}
+                  Rekap awal
                 @endif
               </td>
-              <td class="numeric">{{ $parent['detail_count'] ?? '' }}</td>
             </tr>
-          @endforeach
+          @empty
+            <tr><td colspan="4" class="muted" style="text-align: center; padding: 1.5rem;">Tidak ada baris pratinjau.</td></tr>
+          @endforelse
         </tbody>
       </table>
     </div>
   </section>
-@endif
-
-<section class="panel ledger" style="margin-bottom: 1rem;">
-  <header class="section-head">
-    <div>
-      <h2>Pratinjau baris saldo</h2>
-      <p class="muted">{{ count($previewRows) }} baris. Angka ditampilkan persis seperti tersimpan.</p>
-    </div>
-  </header>
-  <div class="table-scroller" tabindex="0">
-    <table class="ledger-table">
-      <thead>
-        <tr>
-          <th scope="col">Kode rekap</th>
-          <th scope="col">Task EFS</th>
-          <th scope="col">Nama akun</th>
-          <th scope="col" class="numeric">Sebelum jurnal</th>
-          <th scope="col" class="numeric">Setelah jurnal</th>
-          <th scope="col">Sumber</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse($previewRows as $row)
-          <tr>
-            <td>{{ $row['rekap_code'] ?? '' }}</td>
-            <td>{{ $row['efs_task_number'] ?? '' }}</td>
-            <td>{{ $row['account_name'] ?? '' }} @if(!empty($row['is_subtotal']))<span class="pill neutral">Subtotal</span>@endif</td>
-            <td class="numeric">{{ $row['balance_before_journal'] ?? '—' }}</td>
-            <td class="numeric">{{ $row['balance_after_journal'] ?? '—' }}</td>
-            <td>{{ $sourceLabels[$row['source'] ?? ''] ?? ($row['source'] ?? '') }}</td>
-          </tr>
-        @empty
-          <tr><td colspan="6" class="muted" style="text-align: center; padding: 2rem;">Tidak ada baris.</td></tr>
-        @endforelse
-      </tbody>
-    </table>
-  </div>
 </section>
-
-@if($draft->status !== 'published')
-  <section class="panel">
-    <header class="section-head"><h2>Terbitkan</h2></header>
-    <form method="POST" action="{{ route('import.publish', $draft) }}" class="stack">
-      @csrf
-      @if($hasDiff)
-        <label class="row-actions">
-          <input type="checkbox" name="acknowledge_differences" value="1" @checked(old('acknowledge_differences')) @disabled(!$draft->canPublish())>
-          <span>Saya mengetahui dan mengakui selisih antara saldo induk dan rincian.</span>
-        </label>
-      @endif
-      <div class="row-actions">
-        <button type="submit" class="button primary" @disabled(!$draft->canPublish())>Terbitkan saldo</button>
-        @unless($draft->canPublish())
-          <span class="muted">Perbaiki kesalahan pemblokir dan unggah ulang untuk menerbitkan.</span>
-        @endunless
-      </div>
-    </form>
-  </section>
-  <details class="panel">
-    <summary>Hapus draf</summary>
-    <p>Draf {{ $draft->source_filename }} akan dihapus permanen. Versi terbit tidak berubah.</p>
-    <form method="POST" action="{{ route('import.destroy', $draft) }}">
-      @csrf
-      @method('DELETE')
-      <button class="button secondary" type="submit">Konfirmasi hapus draf</button>
-    </form>
-  </details>
-@endif
 @endsection

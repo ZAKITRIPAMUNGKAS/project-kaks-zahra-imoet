@@ -1,128 +1,123 @@
 @extends('layouts.app')
-@section('title', "Impor EFS {$category} — Saldo SSE")
+@section('title', 'Impor EFS — Saldo SSE')
+@section('crumb', 'Unggah sumber')
 
 @section('content')
-<header class="page-head">
-  <div>
-    <h1>Impor EFS</h1>
-    <p class="muted">Unggah berkas EFS untuk membuat draf saldo. Draf harus ditinjau sebelum diterbitkan.</p>
-  </div>
-  <div class="page-actions">
-    <a class="button secondary" href="{{ route('import.rekap', ['category' => $category]) }}">Impor rekap awal</a>
-  </div>
-</header>
-
-<section class="panel" style="margin-bottom: 1rem;">
-  <header class="section-head"><h2>Unggah berkas EFS</h2></header>
-  <form method="POST" action="{{ route('import.efs.store') }}" enctype="multipart/form-data" class="stack">
-    @csrf
-    <div class="form-grid">
-      <label class="field">
-        <span>Kategori</span>
-        <select name="category" required>
-          @foreach(\App\Models\CategoryState::CATEGORIES as $cat)
-            <option value="{{ $cat }}" @selected(old('category', $category) === $cat)>{{ $cat }}</option>
-          @endforeach
-        </select>
-      </label>
-      <label class="field">
-        <span>Periode (YYYY-MM)</span>
-        <input type="text" name="period" value="{{ old('period', now()->format('Y-m')) }}" placeholder="2026-12" pattern="\d{4}-(0[1-9]|1[0-2])" required @error('period') aria-invalid="true" @enderror>
-        @error('period')<span class="error" role="alert">{{ $message }}</span>@enderror
-      </label>
-      <label class="field">
-        <span>Tanggal efektif</span>
-        <input type="date" name="effective_on" value="{{ old('effective_on', now()->format('Y-m-d')) }}" required @error('effective_on') aria-invalid="true" @enderror>
-        @error('effective_on')<span class="error" role="alert">{{ $message }}</span>@enderror
-      </label>
-      <label class="field">
-        <span>Berkas EFS (maks. 10 MB)</span>
-        <input type="file" name="efs_file" required @error('efs_file') aria-invalid="true" @enderror>
-        @error('efs_file')<span class="error" role="alert">{{ $message }}</span>@enderror
-      </label>
-    </div>
-    <div class="row-actions">
-      <button type="submit" class="button primary">Unggah &amp; buat draf</button>
-    </div>
-  </form>
-</section>
-
-<section class="panel ledger" style="margin-bottom: 1rem;">
-  <header class="section-head"><h2>Status kategori</h2></header>
-  <div class="table-scroller" tabindex="0">
-    <table class="ledger-table">
-      <thead>
-        <tr>
-          <th scope="col">Kategori</th>
-          <th scope="col">Pemetaan aktif</th>
-          <th scope="col">Saldo aktif</th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach(\App\Models\CategoryState::CATEGORIES as $cat)
-          @php($state = $states->get($cat))
-          <tr>
-            <td><strong>{{ $cat }}</strong></td>
-            <td>
-              @if($state?->activeMappingVersion)
-                <span class="pill success">v{{ $state->activeMappingVersion->version_number }}</span>
-              @else
-                <span class="pill warning">Belum aktif</span>
-              @endif
-            </td>
-            <td>
-              @if($state?->activeSnapshot)
-                {{ $state->activeSnapshot->period }} · {{ $state->activeSnapshot->versionLabel() }}
-              @else
-                <span class="muted">Belum ada</span>
-              @endif
-            </td>
-          </tr>
-        @endforeach
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="panel ledger">
-  <header class="section-head">
+<section class="workflow" aria-label="Alur impor saldo">
+  <header class="page-head">
     <div>
-      <h2>Draf impor {{ $category }}</h2>
-      <p class="muted">Draf rekap dan EFS yang belum diterbitkan.</p>
+      <h1>Unggah sumber saldo</h1>
+      <p class="muted">Siapkan draf tanpa mengubah saldo yang sudah diterbitkan.</p>
+    </div>
+    <div class="page-actions">
+      <a class="button secondary" href="{{ route('import.rekap', ['category' => $category]) }}">Impor Rekap Awal (.xls/.xlsx)</a>
     </div>
   </header>
-  <div class="table-scroller" tabindex="0">
-    <table class="ledger-table">
-      <thead>
-        <tr>
-          <th scope="col">Jenis impor</th>
-          <th scope="col">Periode</th>
-          <th scope="col">Berkas</th>
-          <th scope="col">Status</th>
-          <th scope="col">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse($drafts as $draft)
-          <tr>
-            <td><strong>{{ $draft->kind === 'rekap' ? 'Rekap awal' : 'EFS' }}</strong></td>
-            <td>{{ $draft->period === 'initial' ? 'Saldo awal' : $draft->period }}</td>
-            <td>{{ $draft->source_filename }}</td>
-            <td>
-              @if($draft->status === 'blocked')
-                <span class="pill error">Terblokir</span>
+
+  <ol class="stepper" aria-label="Tahap impor">
+    <li aria-current="step"><span class="step-index">1</span><span>Unggah</span></li>
+    <li data-state="upcoming"><span class="step-index">2</span><span>Pemetaan</span></li>
+    <li data-state="upcoming"><span class="step-index">3</span><span>Tinjau</span></li>
+    <li data-state="upcoming"><span class="step-index">4</span><span>Terbitkan</span></li>
+  </ol>
+
+  <div class="split-layout">
+    <form method="POST" action="{{ route('import.efs.store') }}" enctype="multipart/form-data" class="panel form-panel stack">
+      @csrf
+      <h2>Berkas EFS (.tsv)</h2>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="category">Kategori</label>
+          <select class="input" id="category" name="category" required>
+            @foreach(['BK', 'BT', 'BL'] as $cat)
+              <option value="{{ $cat }}" @selected(old('category', $category) === $cat)>{{ $cat }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="period">Periode (YYYY-MM)</label>
+          <input class="input" id="period" type="text" name="period" value="{{ old('period', now()->format('Y-m')) }}" placeholder="2026-11" pattern="\d{4}-(0[1-9]|1[0-2])" required>
+        </div>
+        <div>
+          <label class="field-label" for="effective_on">Tanggal efektif</label>
+          <input class="input" id="effective_on" type="date" name="effective_on" value="{{ old('effective_on', now()->format('Y-m-d')) }}" required>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="efs_file">Berkas EFS (.tsv / .txt)</label>
+        <input class="input" id="efs_file" type="file" name="efs_file" accept=".tsv,.txt" required>
+        <p class="muted" style="margin: .35rem 0 0; font-size: var(--fs-xs);">Mendukung UTF-16LE (BOM) dan UTF-8 (dengan/tanpa BOM). Maksimal 10 MB.</p>
+      </div>
+      <footer class="action-bar">
+        <a class="button quiet" href="{{ route('dashboard', ['category' => $category]) }}">Kembali ke ringkasan</a>
+        <button type="submit" class="button primary">
+          Lanjut ke tinjauan <x-icon name="arrow-right" />
+        </button>
+      </footer>
+    </form>
+
+    <aside class="panel support-panel">
+      <x-icon name="info" />
+      <h2>Sumber dan cakupan</h2>
+      <p>Satu ekspor EFS mencakup satu kategori. Baris induk dipakai sebagai pembanding dan tidak ikut dijumlahkan.</p>
+      <dl class="compare-list">
+        @foreach(['BK', 'BT', 'BL'] as $cat)
+          @php($st = $states[$cat] ?? null)
+          <div class="compare-row">
+            <dt>{{ $cat }}</dt>
+            <dd>
+              @if($st?->activeMappingVersion)
+                Pemetaan v{{ $st->activeMappingVersion->version_number }}
               @else
-                <span class="pill success">Siap</span>
+                <span class="pill neutral">Belum ada pemetaan</span>
               @endif
-            </td>
-            <td><a class="button quiet" href="{{ route('import.review', $draft) }}">Tinjau</a></td>
-          </tr>
-        @empty
-          <tr><td colspan="5" class="muted" style="text-align: center; padding: 2rem;">Belum ada draf untuk kategori ini.</td></tr>
-        @endforelse
-      </tbody>
-    </table>
+            </dd>
+          </div>
+        @endforeach
+      </dl>
+    </aside>
   </div>
-  {{ $drafts->links() }}
+
+  @if($drafts->isNotEmpty())
+  <section class="panel ledger" style="margin-top: 1.5rem;">
+    <header class="section-head">
+      <div><h2>Draf EFS terbaru</h2><p class="muted">Klik "Tinjau" untuk membuka hasil validasi dan rekonsiliasi.</p></div>
+    </header>
+    <div class="table-scroller" tabindex="0">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Kategori</th>
+            <th scope="col">Periode</th>
+            <th scope="col">Berkas</th>
+            <th scope="col">Status</th>
+            <th scope="col">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($drafts as $d)
+            <tr>
+              <td class="account-code">#{{ $d->id }}</td>
+              <td>{{ $d->category }}</td>
+              <td>{{ $d->period }}</td>
+              <td>{{ $d->source_filename }}</td>
+              <td>
+                @if($d->status === 'published')
+                  <span class="pill success">Diterbitkan</span>
+                @elseif($d->status === 'blocked')
+                  <span class="pill error">Terblokir ({{ count($d->blocking_errors) }})</span>
+                @else
+                  <span class="pill neutral">Siap ditinjau</span>
+                @endif
+              </td>
+              <td><a class="button quiet" href="{{ route('import.review', $d) }}">Tinjau</a></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </section>
+  @endif
 </section>
 @endsection

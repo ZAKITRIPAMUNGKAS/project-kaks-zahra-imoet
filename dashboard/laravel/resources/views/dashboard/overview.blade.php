@@ -1,10 +1,33 @@
 @php
-  $money = \App\Support\Rupiah::format(...);
+  $money = static function (?string $amount): string {
+    $formatted = \App\Support\Rupiah::format($amount);
+
+    return str_ends_with($formatted, ',00') ? substr($formatted, 0, -3) : $formatted;
+  };
+  $compact = static function (string|float|null $amount) use ($money): string {
+    if ($amount === null) { return '—'; }
+    $value = (float) $amount;
+    $abs = abs($value);
+    $sign = $value < 0 ? '−' : '';
+    if ($abs >= 1e12) { return $sign.number_format($abs / 1e12, 2, ',', '.').' T'; }
+    if ($abs >= 1e9) { return $sign.number_format($abs / 1e9, 2, ',', '.').' M'; }
+    if ($abs >= 1e6) { return $sign.number_format($abs / 1e6, 2, ',', '.').' jt'; }
+    return is_string($amount) ? substr($money($amount), 3) : $sign.number_format($abs, 2, ',', '.');
+  };
+  // Signed percentage display: ['text' => '+0,8%', 'dir' => 'up'|'down'|'flat'] or null when unavailable.
+  $percent = static function (?string $value): ?array {
+    if ($value === null) { return null; }
+    $rounded = round((float) $value, 1);
+    if ($rounded == 0.0) { return ['text' => '0,0%', 'dir' => 'flat']; }
+    $dir = $rounded > 0 ? 'up' : 'down';
+    return ['text' => ($dir === 'up' ? '+' : '−').number_format(abs($rounded), 1, ',', '.').'%', 'dir' => $dir];
+  };
+
   $amounts = array_filter($categoryTotals, static fn ($amount) => $amount !== null);
   $total = array_reduce($amounts, static fn ($sum, $amount) => bcadd($sum, $amount, 2), '0.00');
   $shareable = bccomp($total, '0', 2) > 0 && !array_filter($amounts, static fn ($amount) => bccomp($amount, '0', 2) < 0);
   $shares = [];
-  $colors = ['BK' => '#fb8411', 'BT' => '#0c8494', 'BL' => '#a5dfe2'];
+  $colors = ['BK' => '#ff8a12', 'BT' => '#138b99', 'BL' => '#b7e4e8'];
   $stops = [];
   $cursor = 0;
   if ($shareable) {
@@ -15,63 +38,136 @@
       $cursor = $end;
     }
   }
+
+  // Trend: plot in a 0..100 box; dots, axis labels are HTML so they never stretch.
   $points = [];
+  $yTicks = [];
+  $curve = '';
   if ($trend->count() > 1) {
     $base = $trend->first()->total_balance;
-    $offsets = $trend->map(static fn ($entry) => (float) bcsub($entry->total_balance, $base, 2));
-    $min = $offsets->min();
-    $span = $offsets->max() - $min;
-    foreach ($trend as $i => $entry) {
-      $points[] = ['x' => round(16 + $i * 568 / ($trend->count() - 1), 2), 'y' => $span > 0 ? round(140 - ($offsets[$i] - $min) * 114 / $span, 2) : 83];
+    $values = $trend->map(static fn ($entry) => (float) bcsub($entry->total_balance, $base, 2));
+    $lo = $values->min();
+    $hi = $values->max();
+    $balance = (float) $base;
+    $range = max(($hi - $lo) / 3, abs($balance) * 1e-12, .01);
+    $magnitude = 10 ** floor(log10($range));
+    $ratio = $range / $magnitude;
+    $step = $magnitude * ($ratio <= 1 ? 1 : ($ratio <= 2 ? 2 : ($ratio <= 5 ? 5 : 10)));
+    $floor = floor(($balance + $lo) / $step) * $step;
+    if ($floor + 3 * $step >= $balance + $hi) {
+      $floor -= $step;
     }
-    $line = implode(' ', array_map(static fn ($point) => $point['x'].','.$point['y'], $points));
+    $lo = $floor - $balance;
+    $hi = $lo + 4 * $step;
+    $last = $trend->count() - 1;
+    foreach ($trend as $i => $entry) {
+      $points[] = ['x' => round($i * 100 / $last, 3), 'y' => round(($hi - $values[$i]) / ($hi - $lo) * 100, 3)];
+    }
+    $curve = 'M'.$points[0]['x'].' '.$points[0]['y'];
+    $slope = static function (array $points, int $i) use ($last): float {
+      $before = $i > 0 ? $points[$i]['y'] - $points[$i - 1]['y'] : null;
+      $after = $i < $last ? $points[$i + 1]['y'] - $points[$i]['y'] : null;
+      if ($before === null || $after === null) { return $before ?? $after; }
+      return $before * $after > 0 ? 2 * $before * $after / ($before + $after) : 0;
+    };
+    $third = 100 / $last / 3;
+    for ($i = 1; $i <= $last; $i++) {
+      $a = $points[$i - 1];
+      $b = $points[$i];
+      $curve .= ' C'.round($a['x'] + $third, 3).' '.round($a['y'] + $slope($points, $i - 1) / 3, 3)
+        .' '.round($b['x'] - $third, 3).' '.round($b['y'] - $slope($points, $i) / 3, 3).' '.$b['x'].' '.$b['y'];
+    }
+    $area = $curve.' L100 100 L0 100 Z';
+    foreach (range(0, 4) as $k) {
+      $yTicks[] = ['y' => $k * 25, 'label' => $compact($floor + (4 - $k) * $step)];
+    }
+    $previous = $trend->get($last - 1);
+    $current = $trend->get($last);
+    $delta = bcsub($current->total_balance, $previous->total_balance, 2);
+    $deltaPct = bccomp($previous->total_balance, '0', 2) !== 0 ? $percent(bcdiv(bcmul($delta, '100', 2), ltrim($previous->total_balance, '-'), 4)) : null;
+  } else {
+    $delta = null;
+    $deltaPct = null;
   }
-  $accountRows = $snapshot?->rows->where('is_subtotal', false);
-  $delta = $trend->count() > 1 ? bcsub($trend->last()->total_balance, $trend->get($trend->count() - 2)->total_balance, 2) : null;
+
+  // Insight: derived only from the contract values and the trend.
+  $categoryPct = $percent($categoryChanges[$category] ?? null);
+  $insightHeadline = $categoryPct['text'] ?? ($delta !== null ? $money($delta) : '—');
+  $insightVerb = $delta === null ? null : [1 => 'meningkat', -1 => 'menurun', 0 => 'tidak berubah'][bccomp($delta, '0', 2)];
+  $categoryUrl = static fn (string $key) => route('dashboard', (
+    $category === $key && $snapshot ? ['snapshot' => $snapshot->id] : ['category' => $key, 'period' => $displayPeriod]
+  ) + $filters);
 @endphp
 
 <div class="serap-overview">
   <section class="serap-balances" aria-label="Saldo per kategori">
     @foreach($categoryTotals as $key => $amount)
-      <a class="serap-balance panel" href="{{ route('dashboard', ['category' => $key, 'period' => $snapshot?->period]) }}" @if($category === $key) aria-current="true" @endif>
-        <span class="serap-balance-label"><img src="{{ asset('images/serap/'.strtolower($key).'.webp') }}" width="36" height="36" alt=""> Saldo {{ $key }}</span>
+      @php $pill = $percent($categoryChanges[$key] ?? null); @endphp
+      <a class="serap-balance panel" href="{{ $categoryUrl($key) }}" @if($category === $key) aria-current="true" @endif>
+        <span class="serap-balance-label">
+          <img class="serap-balance-icon" src="{{ asset('images/figcraft/ikon-'.strtolower($key).'.png') }}" width="34" height="34" alt="">
+          Saldo {{ $key }}
+        </span>
         <strong class="serap-balance-value numeric">{{ $money($amount) }}</strong>
-        <span class="muted">{{ $amount === null ? 'Belum ada saldo terbit' : ($snapshot->period === 'initial' ? 'Rekap awal' : 'Periode '.$snapshot->period) }}</span>
+        @if($amount === null)
+          <span class="serap-balance-note">Belum ada saldo terbit</span>
+        @else
+          <span class="serap-compare">
+            @if($pill)
+              <span class="serap-delta serap-delta-{{ $pill['dir'] }}">{{ $pill['text'] }}</span>
+              <span>vs. periode sebelumnya</span>
+            @else
+              <span>Belum ada pembanding bulanan</span>
+            @endif
+          </span>
+        @endif
       </a>
     @endforeach
   </section>
 
   <div class="serap-charts">
-    <section class="panel serap-chart">
+    <section class="panel serap-chart serap-trend-card">
+      @include('dashboard.chart-info', ['label' => 'tren saldo', 'description' => 'Grafik menggunakan saldo akhir setiap periode yang diterbitkan.'])
       <h2>Tren saldo {{ $category }}</h2>
-      <p>Perbandingan hingga enam periode terbit terakhir.</p>
+      <p>Perbandingan saldo hingga 6 periode terbit terakhir.</p>
       @if($points)
         <figure class="serap-trend">
-          <svg viewBox="0 0 600 160" role="img" aria-label="Tren saldo {{ $category }}" preserveAspectRatio="none">
-            <defs><linearGradient id="serap-area" x2="0" y2="1"><stop stop-color="#fb8411" stop-opacity=".42"/><stop offset="1" stop-color="#fb8411" stop-opacity=".05"/></linearGradient></defs>
-            <path d="M16 26H584 M16 64H584 M16 102H584 M16 140H584" stroke="#e5ebef" fill="none"/>
-            <polygon points="16,150 {{ $line }} 584,150" fill="url(#serap-area)"/>
-            <polyline points="{{ $line }}" stroke="#fb8411" stroke-width="3" stroke-linejoin="round" fill="none"/>
+          <div class="serap-trend-tip" aria-live="polite">
+            <strong class="numeric">{{ $money($current->total_balance) }}</strong>
+            @if($deltaPct)<span class="serap-tip-{{ $deltaPct['dir'] }}">{{ $deltaPct['text'] }} dari {{ $periodLabel($previous->period, 'M Y') }}</span>@else<span>{{ $periodLabel($current->period, 'M Y') }}</span>@endif
+          </div>
+          <div class="serap-trend-plot" role="group" aria-label="Tren saldo {{ $category }} per periode">
+            @foreach($yTicks as $tick)
+              <span class="serap-ytick" style="top: {{ $tick['y'] }}%">{{ $tick['label'] }}</span>
+            @endforeach
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="serap-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffad58"/><stop offset="1" stop-color="#fff5ea"/></linearGradient></defs>
+              @foreach($yTicks as $tick)<line x1="-1.5" x2="100.5" y1="{{ $tick['y'] }}" y2="{{ $tick['y'] }}" stroke="#edf1f3" vector-effect="non-scaling-stroke"/>@endforeach
+              <path d="{{ $area }}" fill="url(#serap-area)"/>
+              <path d="{{ $curve }}" stroke="#fb8411" stroke-width="2.5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
+            </svg>
             @foreach($points as $i => $point)
-              <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" fill="#fb8411" stroke="white" stroke-width="1.5"><title>{{ $trend[$i]->period }} · {{ $money($trend[$i]->total_balance) }}</title></circle>
+              <button type="button" class="serap-dot" style="left: {{ $point['x'] }}%; top: {{ $point['y'] }}%"
+                data-period="{{ $periodLabel($trend[$i]->period, 'M Y') }}" data-balance="{{ $money($trend[$i]->total_balance) }}"
+                aria-label="{{ $periodLabel($trend[$i]->period, 'M Y') }} · {{ $money($trend[$i]->total_balance) }}"></button>
+              <span class="serap-xtick" style="left: {{ $point['x'] }}%" aria-hidden="true">{{ $periodLabel($trend[$i]->period, 'M') }}<span class="serap-xtick-year"> {{ $periodLabel($trend[$i]->period, 'Y') }}</span></span>
             @endforeach
-          </svg>
-          <figcaption><ol aria-label="Nilai saldo per periode">
-            @foreach($trend as $entry)
-              <li title="{{ $money($entry->total_balance) }}"><span aria-hidden="true">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $entry->period)->locale('id')->translatedFormat('M y') }}</span><span class="sr-only">{{ $entry->period }}: {{ $money($entry->total_balance) }}</span></li>
-            @endforeach
+          </div>
+          <figcaption class="sr-only"><ol>
+            @foreach($trend as $entry)<li>{{ $entry->period }}: {{ $money($entry->total_balance) }}</li>@endforeach
           </ol></figcaption>
         </figure>
       @else
         <p class="serap-chart-empty">Tren tersedia setelah dua periode diterbitkan.</p>
       @endif
     </section>
-    <section class="panel serap-chart">
-      <h2>Komposisi saldo</h2>
-      <p>Saldo per kategori pada periode yang dipilih.</p>
+    <section class="panel serap-chart serap-composition" aria-labelledby="serap-composition-title">
+      @include('dashboard.chart-info', ['label' => 'komposisi saldo', 'description' => 'Porsi BK, BT, dan BL dihitung dari total saldo pada periode terpilih.'])
+      <h2 id="serap-composition-title">Komposisi saldo</h2>
+      <p>Proporsi saldo per kategori.</p>
       <div class="serap-mix">
         <div class="serap-donut" @if($stops) style="background: conic-gradient({{ implode(', ', $stops) }})" @endif>
-          <div><strong class="numeric">{{ $amounts ? $money($total) : '—' }}</strong><small>Total saldo</small></div>
+          <div><strong class="numeric" @if($amounts) title="{{ $money($total) }}" @endif>{{ $amounts ? 'Rp '.$compact($total) : '—' }}</strong><small>Total saldo</small></div>
         </div>
         <ul class="serap-mix-list">
           @foreach($categoryTotals as $key => $amount)
@@ -82,25 +178,40 @@
     </section>
   </div>
 
+  @if($snapshot)
   <div class="serap-summary">
-    <section class="panel serap-chart">
-      <h2>Rekonsiliasi saldo</h2>
-      <dl class="compare-list">
-        <div class="compare-row"><dt>Rincian terbit</dt><dd class="numeric">{{ $money($snapshot?->total_balance) }}</dd></div>
-        <div class="compare-row"><dt>Saldo induk EFS</dt><dd class="numeric">{{ $money($snapshot?->parent_total) }}</dd></div>
-        <div class="compare-row"><dt>Selisih</dt><dd class="numeric">{{ $money($snapshot?->difference_amount) }}</dd></div>
+    <section class="panel serap-recon" aria-labelledby="serap-recon-title">
+      <header class="serap-recon-head">
+        <h2 id="serap-recon-title">Rekonsiliasi saldo</h2>
+        @if($snapshot->effective_on)
+          <p>Efektif <time datetime="{{ $snapshot->effective_on->toDateString() }}">{{ $snapshot->effective_on->locale('id')->translatedFormat('d F Y') }}</time></p>
+        @endif
+      </header>
+      <dl class="serap-recon-list">
+        <div><dt>Rincian terbit</dt><dd class="numeric">{{ $money($snapshot->total_balance) }}</dd></div>
+        <div><dt>Saldo induk EFS</dt><dd class="numeric">{{ $money($snapshot->parent_total) }}</dd></div>
+        <div><dt>Selisih</dt><dd @class(['numeric', 'serap-recon-difference' => bccomp($snapshot->difference_amount ?? '0', '0', 2) !== 0])>{{ $money($snapshot->difference_amount) }}</dd></div>
       </dl>
     </section>
-    <section class="panel serap-chart">
-      <h2>Jumlah akun</h2>
-      <strong class="serap-stat numeric">{{ $accountRows?->count() ?? '—' }}</strong>
-      <p>{{ $accountRows ? $accountRows->where('source', 'carried_forward')->count().' akun dibawa dari basis.' : 'Belum ada akun terbit.' }}</p>
-      <a class="button secondary" href="#data-saldo">Lihat data saldo</a>
-    </section>
-    <section class="panel serap-insight">
-      <h2>Insight</h2>
-      <strong class="serap-stat numeric">{{ $money($delta) }}</strong>
-      <p>{{ $delta === null ? 'Belum ada periode pembanding untuk kategori ini.' : 'Selisih saldo '.$category.' dari periode terbit sebelumnya.' }}</p>
-    </section>
+
+    @if($insightVerb)
+      <section class="serap-insight" aria-labelledby="serap-insight-title">
+        <span class="serap-insight-tag" id="serap-insight-title"><x-icon name="sparkles" />Insight</span>
+        <strong class="serap-insight-value numeric">{{ $insightHeadline }}</strong>
+        <p class="serap-insight-lead">Saldo {{ $category }} {{ $insightVerb }} dibandingkan {{ $categoryPct ? 'bulan sebelumnya' : 'periode terbit sebelumnya' }}.</p>
+        @if($categoryPct || $updatedCount > 0)
+          <p class="serap-insight-detail">
+            @if($categoryPct)Selisih {{ $money($delta) }} dari periode terbit sebelumnya.@endif
+            @if($updatedCount > 0) {{ $updatedCount }} akun berubah setelah jurnal.@endif
+          </p>
+        @endif
+        <nav class="serap-insight-pages" aria-label="Kategori insight">
+          @foreach(array_keys($categoryTotals) as $key)
+            <a href="{{ $categoryUrl($key) }}" aria-label="Insight {{ $key }}" @if($category === $key) aria-current="true" @endif></a>
+          @endforeach
+        </nav>
+      </section>
+    @endif
   </div>
+  @endif
 </div>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="153" viewBox="0 0 128 153">
+  <!-- Vector layers exported from design/dashboard-saldo-bk-bt-bl.figcraft. -->
+  <path d="M 0 152 C 28 64 66.667 13.333 116 0 L 126 0 L 126 152 L 0 152 Z" fill="#fde4cd" transform="matrix(1 0 0 1 2 1)"/>
+  <path d="M 0 102 C 30 48 72.667 14 128 0 L 128 102 L 0 102 Z" fill="#fb942c" transform="matrix(1 0 0 1 0 51)"/>
+  <path d="M 0 62 C 24.667 26.667 55.333 6 92 0 L 92 62 L 0 62 Z" fill="#ffab57" transform="matrix(1 0 0 1 36 91)"/>
+</svg>

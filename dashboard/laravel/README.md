@@ -18,16 +18,18 @@ php artisan serap:buat-admin
 php artisan serve --host=127.0.0.1
 ```
 
-Buka `http://127.0.0.1:8000`, masuk dengan NPP admin yang baru dibuat, lalu kelola operator dan pembaca melalui **Akun**. Aplikasi memuat CSS dari `public/css`; halaman operasional tidak butuh build Node. Login ini memakai akun lokal, bukan SSO BNI.
+Buka `http://127.0.0.1:8000`, masuk dengan NPP admin yang baru dibuat, lalu kelola akun Admin dan Visitor melalui **Akses & peran**. Aplikasi memuat CSS dari `public/css`; halaman operasional tidak butuh build Node. Login ini memakai akun lokal, bukan SSO BNI.
 
 Saat memperbarui instalasi lama, tetapkan NPP yang benar dan unik pada akun lama sebelum membuka akses. Email lama tetap tersimpan, tetapi tidak bisa dipakai untuk masuk. Akun tanpa NPP tidak bisa masuk sampai NPP ditetapkan.
 
+Migrasi peran memindahkan akun Reader dan Operator lama ke Visitor. Akun Admin tetap memiliki akses pengelolaan. Jika migrasi dibatalkan, akun Visitor kembali menjadi Reader.
+
 ## Alur penggunaan
 
-1. Operator membuka **Impor data → Rekap awal** untuk mengunggah workbook, memilih sheet, memeriksa baris fisik, dan menetapkan kolom kode, nama, dan saldo. Gunakan kolom/baris awal untuk melihat bagian sheet di luar pratinjau pertama. Tinjau draf sebelum menerbitkan saldo awal.
-2. Operator mengusulkan pasangan Task Number EFS dan kode rekap di **Pemetaan**. Admin meninjau dan mengaktifkannya.
-3. Operator mengunggah satu TSV EFS per kategori dan periode. Perbaiki galat yang memblokir; tinjau serta akui selisih yang ditampilkan sebelum menerbitkan.
-4. Pembaca membuka saldo terbit, riwayat, dan detail akun. Ekspor Excel memilih snapshot yang sama. Draf yang belum diterbitkan bisa dihapus dari layar tinjauan setelah konfirmasi.
+1. Admin membuka **Impor data → Rekap awal** untuk mengunggah workbook, memilih sheet, memeriksa baris fisik, dan menetapkan kolom kode, nama, dan saldo. Gunakan kolom/baris awal untuk melihat bagian sheet di luar pratinjau pertama. Tinjau draf sebelum menerbitkan saldo awal.
+2. Admin memasangkan Task Number EFS dengan kode rekap di **Pemetaan**, lalu meninjau dan mengaktifkan versinya.
+3. Admin mengunggah satu TSV EFS per kategori dan periode. Perbaiki galat yang memblokir, lalu tinjau dan akui selisih sebelum menerbitkan. Admin dapat menghapus draf dari layar tinjauan.
+4. Visitor dan Admin dapat membuka saldo terbit, riwayat, serta detail akun. Ekspor Excel menggunakan snapshot yang dipilih.
 
 Simpan berkas sumber di penyimpanan internal yang berwenang. Jangan memasukkan workbook produksi atau `.env` ke Git.
 

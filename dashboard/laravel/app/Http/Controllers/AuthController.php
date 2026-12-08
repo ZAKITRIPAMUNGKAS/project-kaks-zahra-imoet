@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,9 +39,10 @@ class AuthController extends Controller
             ])->status(429);
         }
 
-        if (Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
+        if (Auth::attempt($credentials + ['is_active' => true, 'role' => User::ROLES], $request->boolean('remember'))) {
             RateLimiter::clear($accountKey);
             $request->session()->regenerate();
+            ActivityLog::record(Auth::user(), 'login', 'Masuk ke ruang kerja Serap.', 'User', Auth::id(), $request->ip());
 
             return redirect()->intended(route('dashboard'));
         }
@@ -55,6 +57,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        ActivityLog::record($request->user(), 'logout', 'Keluar dari ruang kerja Serap.', 'User', $request->user()?->id, $request->ip());
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

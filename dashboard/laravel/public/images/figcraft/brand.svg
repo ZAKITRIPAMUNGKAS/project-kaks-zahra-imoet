@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="56" viewBox="0 0 145 56">
+  <!-- Vector layers exported from design/dashboard-saldo-bk-bt-bl.figcraft. -->
+  <path d="M 0 0 L 36 0 L 36 36 L 0 36 L 0 0 Z" fill="#fb8d20" transform="matrix(1 0 0 1 0 12)"/>
+  <path d="M 2 0 L 34 35 M 0 17 L 18 35 M 16 0 L 34 18 M 28 0 C 21 9 20 17 31 26" fill="none" stroke="#003b45" stroke-width="4" transform="matrix(1 0 0 1 0 12)"/>
+  <text x="44" y="45" font-family="Georgia, serif" font-weight="600" font-size="49" fill="#f8fcfd" textLength="101" lengthAdjust="spacingAndGlyphs">BNI</text>
+</svg>

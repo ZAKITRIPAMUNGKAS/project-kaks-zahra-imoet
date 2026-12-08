@@ -1,0 +1,23 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  .serap-shell .content > :is(.page-head, .panel, .bento, .account-breakdown, .split-layout, .row-actions),
+  .serap-shell .serap-overview > *,
+  .serap-shell .workflow > :is(.page-head, .stepper, .notice, .split-layout, .bento, .ledger),
+  .auth-body :is(.login-brand-body, .login-form-wrap) {
+    animation: serap-reveal 320ms cubic-bezier(.2, .75, .3, 1) backwards;
+  }
+
+  .serap-shell .serap-balances,
+  .serap-shell .workflow > .stepper,
+  .auth-body .login-form-wrap { animation-delay: 45ms; }
+
+  .serap-shell .serap-charts,
+  .serap-shell .workflow > :is(.split-layout, .bento) { animation-delay: 90ms; }
+
+  .serap-shell .serap-overview > .serap-summary,
+  .serap-shell #data-saldo { animation-delay: 120ms; }
+}
+
+@keyframes serap-reveal {
+  from { opacity: .65; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

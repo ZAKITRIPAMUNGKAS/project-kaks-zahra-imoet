@@ -14,9 +14,9 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
-    public const ROLE_OPERATOR = 'operator';
+    public const ROLE_VISITOR = 'visitor';
 
-    public const ROLE_READER = 'reader';
+    public const ROLES = [self::ROLE_VISITOR, self::ROLE_ADMIN];
 
     public const NPP_VALIDATION_PATTERN = 'regex:/\A[0-9]{1,20}\z/';
 
@@ -45,15 +45,5 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
-    }
-
-    public function isOperator(): bool
-    {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
-    }
-
-    public function isReader(): bool
-    {
-        return $this->role === self::ROLE_READER;
     }
 }
