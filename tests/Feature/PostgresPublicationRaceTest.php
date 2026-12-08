@@ -42,7 +42,7 @@ class PostgresPublicationRaceTest extends TestCase
             $db = DB::connection();
             $this->assertSame(0, Artisan::call('migrate', ['--database' => 'publication_race', '--force' => true]), Artisan::output());
 
-            $actor = User::factory()->create(['role' => User::ROLE_OPERATOR]);
+            $actor = User::factory()->create(['role' => User::ROLE_ADMIN]);
             $publication = app(PublicationService::class);
             $state = $publication->ensureCategoryState('BK');
             $initial = $publication->publish($actor, $this->readyDraft($actor, 'initial', '10.00'));

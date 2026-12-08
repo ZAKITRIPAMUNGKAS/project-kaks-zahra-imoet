@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="298" viewBox="0 0 468 298" preserveAspectRatio="xMaxYMax slice" fill="none">
+  <path fill="#ffac4b" fill-opacity=".4" d="M96 298c71-31 132-76 195-135 55-52 117-93 177-111v246Z"/>
+  <path fill="#ffcf99" d="M286 62c31-17 43-23 61-24 14-2 30-19 44-38l17 24c17 17 45 10 60-17v46c-23 20-40 22-60 14-26-11-35-11-56-5-22 7-38-6-66 0Z"/>
+  <defs><path id="stupa" d="M0 68c10-8 10-20 13-31 2-10 9-16 17-20L36 0l6 17c8 4 15 10 17 20 3 11 3 23 13 31v4H0Z"/></defs>
+  <g fill="#ffdaa9">
+    <use href="#stupa" transform="translate(252 243) scale(.5)"/>
+    <use href="#stupa" transform="translate(292 213) scale(.8)"/>
+    <use href="#stupa" transform="translate(350 174) scale(1.13)"/>
+    <use href="#stupa" transform="translate(413 211) scale(.77)"/>
+  </g>
+</svg>

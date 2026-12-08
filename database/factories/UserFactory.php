@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'npp' => fake()->unique()->numerify('########'),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => User::ROLE_READER,
+            'role' => User::ROLE_VISITOR,
             'is_active' => true,
         ];
     }

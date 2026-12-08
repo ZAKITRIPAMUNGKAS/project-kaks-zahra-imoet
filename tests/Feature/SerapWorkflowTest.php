@@ -22,11 +22,11 @@ class SerapWorkflowTest extends TestCase
 
     public function test_account_detail_uses_the_selected_published_version_not_the_current_one(): void
     {
-        $reader = User::factory()->create(['role' => User::ROLE_READER]);
+        $visitor = User::factory()->create(['role' => User::ROLE_VISITOR]);
         $data = [
             'category' => 'BL', 'period' => '2026-11', 'effective_on' => '2026-11-30',
             'kind' => 'efs', 'source_filename' => 'synthetic.tsv', 'file_hash' => str_repeat('f', 64),
-            'published_by' => $reader->id, 'published_at' => now(),
+            'published_by' => $visitor->id, 'published_at' => now(),
         ];
         $old = Snapshot::create($data + ['version_number' => 1, 'total_balance' => '12.34', 'is_active' => false]);
         $new = Snapshot::create($data + ['version_number' => 2, 'total_balance' => '56.78', 'is_active' => true]);
@@ -36,53 +36,90 @@ class SerapWorkflowTest extends TestCase
         Snapshot::create(array_replace($data, ['category' => 'BK'], [
             'version_number' => 1, 'total_balance' => '23.45', 'is_active' => true,
         ]));
+        $previous = Snapshot::create(array_replace($data, [
+            'period' => '2026-10', 'effective_on' => '2026-10-31',
+            'version_number' => 1, 'total_balance' => '10.00', 'is_active' => true,
+        ]));
+        $previous->rows()->create([
+            'rekap_code' => 'BL-001', 'account_name' => 'Akun sintetis',
+            'balance_before_journal' => '10.00', 'balance_after_journal' => '10.00', 'source' => 'efs',
+        ]);
         $row = $old->rows()->create([
             'rekap_code' => 'BL-001', 'efs_task_number' => '03.001', 'account_name' => 'Akun sintetis',
-            'balance_after_journal' => '12.34', 'source' => 'efs',
+            'balance_before_journal' => '10.00', 'balance_after_journal' => '12.34', 'source' => 'efs',
+        ]);
+        $old->rows()->create([
+            'rekap_code' => 'BL-TOTAL', 'account_name' => 'Subtotal sintetis',
+            'balance_before_journal' => '10.00', 'balance_after_journal' => '12.34', 'source' => 'efs',
+            'is_subtotal' => true,
         ]);
 
         $this->get("/saldo/{$old->id}/akun/{$row->id}")->assertRedirect(route('login'));
-        $this->actingAs($reader)->get("/saldo/{$old->id}/akun/{$row->id}")
+        $this->actingAs($visitor)->get("/saldo/{$old->id}/akun/{$row->id}")
             ->assertOk()->assertSee('12,34')->assertSee('03.001')->assertSee('synthetic.tsv');
         $this->get("/saldo/{$new->id}/akun/{$row->id}")->assertNotFound();
         $this->get(route('dashboard', ['snapshot' => $old->id]))
             ->assertOk()->assertSee('Rp 12,34')->assertSee('Rp 23,45')
-            ->assertDontSee('Rp 56,78')->assertDontSee('Rp 98,76');
+            ->assertDontSee('Rp 56,78')->assertDontSee('Rp 98,76')
+            ->assertSee('+23,4%')
+            ->assertSee('<select name="snapshot"', false)
+            ->assertSee('v02 (Terbit)')
+            ->assertSee(route('dashboard', ['category' => 'BK', 'period' => '2026-11']))
+            ->assertSee('2026-10: Rp 10')
+            ->assertSee('1 akun berubah setelah jurnal.')
+            ->assertDontSee('Akun berubah per periode')
+            ->assertDontSee('Akun terbit')
+            ->assertSee('Rekonsiliasi saldo')
+            ->assertSee('Rincian saldo')
+            ->assertViewHas('versions', fn ($versions) => $versions->modelKeys() === [$new->id, $old->id])
+            ->assertViewHas('categoryChanges', fn ($changes) => $changes['BL'] === '23.4' && $changes['BT'] === null)
+            ->assertViewHas('updatedCount', 1);
+
+        $this->get(route('dashboard', ['snapshot' => $previous->id]))
+            ->assertOk()
+            ->assertSee('Rekonsiliasi saldo')
+            ->assertDontSee('id="serap-insight-title"', false);
+
+        $this->get(route('dashboard', ['category' => 'BT', 'period' => '2026-11']))
+            ->assertOk()
+            ->assertSee('Belum ada saldo yang diterbitkan untuk kategori BT · November 2026.')
+            ->assertSee('Rp 23,45')
+            ->assertDontSee('Rp 98,76')
+            ->assertDontSee('Ekspor Excel');
     }
 
     public function test_only_unpublished_drafts_can_be_deleted(): void
     {
-        $operator = User::factory()->create(['role' => User::ROLE_OPERATOR]);
-        $reader = User::factory()->create(['role' => User::ROLE_READER]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $visitor = User::factory()->create(['role' => User::ROLE_VISITOR]);
         $fields = [
             'kind' => 'efs', 'category' => 'BL', 'period' => '2026-11',
             'source_filename' => 'synthetic.tsv', 'file_hash' => str_repeat('f', 64),
-            'blocking_errors' => [], 'reconciliation' => [], 'preview_rows' => [], 'created_by' => $operator->id,
+            'blocking_errors' => [], 'reconciliation' => [], 'preview_rows' => [], 'created_by' => $admin->id,
         ];
         $draft = ImportDraft::create($fields + ['status' => 'blocked']);
         $published = ImportDraft::create($fields + ['status' => 'published']);
 
-        $this->actingAs($reader)->delete("/impor/draf/{$draft->id}")->assertForbidden();
-        $this->actingAs($operator)->from(route('import.review', $published))
+        $this->actingAs($visitor)->delete("/impor/draf/{$draft->id}")->assertForbidden();
+        $this->actingAs($admin)->from(route('import.review', $published))
             ->delete("/impor/draf/{$published->id}")->assertSessionHasErrors('draft');
         $this->assertModelExists($published);
         $this->delete("/impor/draf/{$draft->id}")->assertRedirect(route('import.efs', ['category' => 'BL']));
         $this->assertModelMissing($draft);
     }
 
-    public function test_operator_can_review_publish_and_reader_can_open_and_export_the_result(): void
+    public function test_admin_can_review_publish_and_visitor_can_open_and_export_the_result(): void
     {
         Storage::fake('local');
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $operator = User::factory()->create(['role' => User::ROLE_OPERATOR]);
-        $reader = User::factory()->create(['role' => User::ROLE_READER]);
+        $visitor = User::factory()->create(['role' => User::ROLE_VISITOR]);
 
         $this->actingAs($admin)->get(route('users.index'))->assertOk();
         $this->get(route('mapping.index'))->assertOk();
         $this->post(route('mapping.store'), ['category' => 'BT', 'pairs_text' => "02.001\tBT-001\tJaringan"])->assertRedirect();
         $this->post(route('mapping.activate', MappingVersion::sole()))->assertRedirect();
 
-        $this->actingAs($operator)->get(route('import.rekap', ['category' => 'BT']))->assertOk();
+        $this->actingAs($admin)->get(route('import.rekap', ['category' => 'BT']))->assertOk();
         $workbook = new Spreadsheet;
         $workbook->getActiveSheet()->setTitle('Saldo')->fromArray([['Kode', 'Nama', 'Saldo'], ['BT-001', 'Jaringan', 95]]);
         $file = tempnam(sys_get_temp_dir(), 'serap-rekap-');
@@ -112,7 +149,7 @@ class SerapWorkflowTest extends TestCase
         $snapshot = Snapshot::where('period', '2026-11')->sole();
         $row = $snapshot->rows()->sole();
 
-        $this->actingAs($reader)->get(route('import.review', $draft))->assertForbidden();
+        $this->actingAs($visitor)->get(route('import.review', $draft))->assertForbidden();
         $this->post(route('import.publish', $draft))->assertForbidden();
         $this->get(route('dashboard', ['snapshot' => $snapshot->id, 'q' => '02.001']))->assertOk()->assertSee('BT-001');
         $this->get(route('history', ['category' => 'BT']))->assertOk()->assertSee('2026-11');

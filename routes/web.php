@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
@@ -15,15 +16,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Reader, Operator, Admin: view published snapshots, history, and export Excel
+    // Visitors and administrators can read and export published balances.
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/data-saldo', [DashboardController::class, 'dataSaldo'])->name('data-saldo');
     Route::get('/riwayat', [DashboardController::class, 'history'])->name('history');
     Route::get('/saldo/{snapshot}/akun/{row}', [DashboardController::class, 'detail'])
         ->whereNumber(['snapshot', 'row'])->name('balances.detail');
     Route::get('/ekspor/{snapshot}', [DashboardController::class, 'export'])->name('export');
 
-    // Operator & Admin: import, mapping proposal, draft review, publish
-    Route::middleware('role:admin,operator')->group(function () {
+    Route::middleware('role:admin')->group(function () {
         Route::get('/impor', [ImportController::class, 'showEfsForm'])->name('import.efs');
         Route::post('/impor', [ImportController::class, 'storeEfs'])->name('import.efs.store');
 
@@ -38,10 +39,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/pemetaan', [MappingController::class, 'index'])->name('mapping.index');
         Route::post('/pemetaan', [MappingController::class, 'store'])->name('mapping.store');
-    });
-
-    // Admin only: activate mapping & manage user accounts
-    Route::middleware('role:admin')->group(function () {
+        Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');
         Route::post('/pemetaan/{mapping}/aktifkan', [MappingController::class, 'activate'])->name('mapping.activate');
         Route::get('/akun', [UserController::class, 'index'])->name('users.index');
         Route::post('/akun', [UserController::class, 'store'])->name('users.store');

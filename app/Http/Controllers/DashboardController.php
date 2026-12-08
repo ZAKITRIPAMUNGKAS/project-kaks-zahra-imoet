@@ -7,6 +7,7 @@ use App\Models\Snapshot;
 use App\Models\SnapshotRow;
 use App\Services\ExcelExporter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -21,6 +22,7 @@ class DashboardController extends Controller
 
         $snapshotId = filter_var($this->queryString($request, 'snapshot'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $period = $this->queryString($request, 'period');
+        $requestedPeriod = preg_match('/\A(?:initial|[0-9]{4}-(?:0[1-9]|1[0-2]))\z/', $period) ? $period : null;
         $search = trim($this->queryString($request, 'q'));
         $source = $this->queryString($request, 'source');
         if (! in_array($source, ['efs', 'rekap', 'carried_forward'], true)) {
@@ -36,15 +38,15 @@ class DashboardController extends Controller
             }
         }
 
-        if ($selectedSnapshot === null && $period !== '') {
+        if ($selectedSnapshot === null && $requestedPeriod !== null) {
             $selectedSnapshot = Snapshot::with(['rows', 'publisher', 'acknowledger', 'mappingVersion'])
                 ->where('category', $category)
-                ->where('period', $period)
+                ->where('period', $requestedPeriod)
                 ->where('is_active', true)
                 ->first();
         }
 
-        if ($selectedSnapshot === null) {
+        if ($selectedSnapshot === null && $requestedPeriod === null) {
             $state = CategoryState::with('activeSnapshot.rows', 'activeSnapshot.publisher', 'activeSnapshot.mappingVersion')
                 ->where('category', $category)
                 ->first();
@@ -58,21 +60,44 @@ class DashboardController extends Controller
             ->pluck('period');
 
         $categoryTotals = array_fill_keys(CategoryState::CATEGORIES, null);
+        $categoryChanges = $categoryTotals;
+        $versions = collect();
         $trend = collect();
-        if ($selectedSnapshot !== null) {
-            $totals = Snapshot::where('period', $selectedSnapshot->period)
+        $displayPeriod = $selectedSnapshot?->period ?? $requestedPeriod;
+        if ($displayPeriod !== null) {
+            $totals = Snapshot::where('period', $displayPeriod)
                 ->where('is_active', true)->pluck('total_balance', 'category');
             $categoryTotals = $totals->all() + $categoryTotals;
+        }
+        if ($selectedSnapshot !== null) {
+            $versions = Snapshot::where('category', $category)
+                ->where('period', $selectedSnapshot->period)
+                ->orderByDesc('version_number')
+                ->get(['id', 'version_number', 'is_active']);
+
             $categoryTotals[$category] = $selectedSnapshot->total_balance;
 
             if ($selectedSnapshot->period !== 'initial') {
+                $previousPeriod = Carbon::createFromFormat('!Y-m', $selectedSnapshot->period)->subMonth()->format('Y-m');
+                $previousTotals = Snapshot::where('period', $previousPeriod)
+                    ->where('is_active', true)->pluck('total_balance', 'category');
+
+                foreach ($categoryTotals as $key => $total) {
+                    $previous = $previousTotals->get($key);
+                    if ($total !== null && $previous !== null && bccomp($previous, '0', 2) !== 0) {
+                        $difference = bcsub($total, $previous, 2);
+                        $percent = bcdiv(bcmul($difference, '100'), ltrim($previous, '-'), 2);
+                        $categoryChanges[$key] = bcadd($percent, str_starts_with($percent, '-') ? '-0.05' : '0.05', 1);
+                    }
+                }
+
                 $trend = Snapshot::where('category', $category)
                     ->where('is_active', true)
                     ->where('period', '!=', 'initial')
                     ->where('period', '<', $selectedSnapshot->period)
                     ->orderByDesc('period')
                     ->limit(5)
-                    ->get(['period', 'total_balance'])
+                    ->get(['id', 'period', 'total_balance'])
                     ->reverse()
                     ->values()
                     ->push($selectedSnapshot);
@@ -80,7 +105,15 @@ class DashboardController extends Controller
         }
 
         $rows = collect();
+        $updatedCount = 0;
         if ($selectedSnapshot !== null) {
+            if ($trend->count() > 1) {
+                $updatedCount = SnapshotRow::where('snapshot_id', $selectedSnapshot->id)
+                    ->where('is_subtotal', false)
+                    ->whereColumn('balance_before_journal', '<>', 'balance_after_journal')
+                    ->count();
+            }
+
             $q = mb_strtolower($search);
             $rows = $selectedSnapshot->rows->filter(function ($row) use ($q, $source) {
                 if ($row->is_subtotal || ($source !== '' && $row->source !== $source)) {
@@ -97,12 +130,75 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'category' => $category,
             'periods' => $periods,
+            'displayPeriod' => $displayPeriod,
             'snapshot' => $selectedSnapshot,
             'rows' => $rows,
             'search' => $search,
             'source' => $source,
             'categoryTotals' => $categoryTotals,
             'trend' => $trend,
+            'versions' => $versions,
+            'categoryChanges' => $categoryChanges,
+            'updatedCount' => $updatedCount,
+        ]);
+    }
+
+    public function dataSaldo(Request $request): View
+    {
+        $category = strtoupper((string) $request->query('category', 'ALL'));
+        if (! in_array($category, array_merge(['ALL'], CategoryState::CATEGORIES), true)) {
+            $category = 'ALL';
+        }
+        $search = trim((string) $request->query('q', ''));
+
+        $states = CategoryState::with('activeSnapshot.rows')->get()->keyBy('category');
+        $allRows = collect();
+        $counts = ['ALL' => 0, 'BK' => 0, 'BT' => 0, 'BL' => 0];
+
+        foreach (CategoryState::CATEGORIES as $cat) {
+            $snap = $states->get($cat)?->activeSnapshot;
+            if ($snap === null) {
+                continue;
+            }
+            foreach ($snap->rows as $row) {
+                if ($row->is_subtotal) {
+                    continue;
+                }
+                $counts['ALL']++;
+                $counts[$cat]++;
+                $allRows->push([
+                    'category' => $cat,
+                    'period' => $snap->period,
+                    'version' => $snap->versionLabel(),
+                    'snapshot_id' => $snap->id,
+                    'rekap_code' => $row->rekap_code,
+                    'efs_task_number' => $row->efs_task_number,
+                    'account_name' => $row->account_name,
+                    'balance_after_journal' => $row->balance_after_journal,
+                    'source' => $row->source,
+                ]);
+            }
+        }
+
+        $filtered = $allRows->filter(function (array $item) use ($category, $search): bool {
+            if ($category !== 'ALL' && $item['category'] !== $category) {
+                return false;
+            }
+            if ($search === '') {
+                return true;
+            }
+            $q = mb_strtolower($search);
+
+            return str_contains(mb_strtolower($item['rekap_code']), $q)
+                || str_contains(mb_strtolower((string) $item['efs_task_number']), $q)
+                || str_contains(mb_strtolower($item['account_name']), $q);
+        })->values();
+
+        return view('dashboard.data-saldo', [
+            'category' => $category,
+            'search' => $search,
+            'counts' => $counts,
+            'rows' => $filtered,
         ]);
     }
 

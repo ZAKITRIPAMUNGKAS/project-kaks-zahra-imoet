@@ -16,7 +16,7 @@ class SecurityFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_disabling_an_account_blocks_an_existing_session_on_reader_routes(): void
+    public function test_disabling_an_account_blocks_an_existing_session_on_visitor_routes(): void
     {
         $user = User::factory()->create();
         $sessionKey = Auth::guard()->getName();
@@ -34,8 +34,8 @@ class SecurityFeatureTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]))
             ->post(route('users.store'), [
-                'name' => 'Operator sintetis', 'npp' => '003218', 'password' => 'demo-test-password',
-                'role' => User::ROLE_OPERATOR,
+                'name' => 'Visitor sintetis', 'npp' => '003218', 'password' => 'demo-test-password',
+                'role' => User::ROLE_VISITOR,
             ])->assertSessionHasNoErrors()->assertRedirect(route('users.index'));
 
         $this->post(route('logout'));
@@ -101,13 +101,13 @@ class SecurityFeatureTest extends TestCase
     public function test_rekap_preview_can_inspect_columns_and_rows_outside_the_first_window(): void
     {
         Storage::fake('local');
-        $operator = User::factory()->create(['role' => User::ROLE_OPERATOR]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $workbook = new Spreadsheet;
         $workbook->getActiveSheet()->setTitle('Saldo')->setCellValue('AA32', 'Kolom saldo');
         $file = tempnam(sys_get_temp_dir(), 'serap-wide-');
         try {
             (new Xlsx($workbook))->save($file);
-            $this->actingAs($operator)->post(route('import.rekap.upload'), [
+            $this->actingAs($admin)->post(route('import.rekap.upload'), [
                 'category' => 'BK', 'rekap_file' => UploadedFile::fake()->createWithContent('wide.xlsx', file_get_contents($file)),
             ])->assertRedirect();
             $this->post(route('import.rekap.sheet'), ['sheet' => 'Saldo', 'preview_row' => '30', 'preview_col' => 'AA'])
@@ -142,7 +142,7 @@ class SecurityFeatureTest extends TestCase
         Storage::fake('public');
         config(['filesystems.default' => 'public']);
 
-        $this->actingAs(User::factory()->create(['role' => User::ROLE_OPERATOR, 'is_active' => true]));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]));
         $this->post(route('import.rekap.upload'), [
             'category' => 'BT',
             'rekap_file' => $this->makeRekapWorkbook(),
@@ -187,7 +187,7 @@ class SecurityFeatureTest extends TestCase
 
     public function test_mapping_proposal_does_not_silently_drop_a_malformed_pair(): void
     {
-        $this->actingAs(User::factory()->create(['role' => User::ROLE_OPERATOR, 'is_active' => true]))
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]))
             ->post(route('mapping.store'), ['category' => 'BK', 'pairs_text' => "001,001\n002,"])
             ->assertSessionHasErrors('pairs_text');
 
@@ -198,10 +198,10 @@ class SecurityFeatureTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]))
             ->post(route('users.store'), [
-                'name' => 'New operator',
+                'name' => 'Visitor baru',
                 'npp' => '004183',
                 'password' => str_repeat('é', 37),
-                'role' => User::ROLE_OPERATOR,
+                'role' => User::ROLE_VISITOR,
             ])->assertSessionHasErrors('password');
 
         $this->assertDatabaseMissing('users', ['npp' => '004183']);

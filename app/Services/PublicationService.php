@@ -317,8 +317,8 @@ class PublicationService
 
     public function publish(User $actor, ImportDraft $draft, bool $acknowledgeDifferences = false): Snapshot
     {
-        if (! $actor->isOperator()) {
-            abort(403, 'Hanya Operator atau Admin yang dapat menerbitkan saldo.');
+        if (! $actor->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menerbitkan saldo.');
         }
 
         return DB::transaction(function () use ($actor, $draft, $acknowledgeDifferences): Snapshot {

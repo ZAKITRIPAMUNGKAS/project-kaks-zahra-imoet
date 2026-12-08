@@ -25,7 +25,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255', 'regex:/\A[^\x00]+\z/u'],
             'npp' => ['required', 'string', User::NPP_VALIDATION_PATTERN, 'unique:users,npp'],
             'password' => ['required', 'string', 'min:8', 'regex:/\A[^\x00]{1,72}\z/'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_OPERATOR, User::ROLE_READER])],
+            'role' => ['required', Rule::in(User::ROLES)],
         ]);
 
         try {

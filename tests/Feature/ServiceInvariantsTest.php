@@ -142,7 +142,7 @@ class ServiceInvariantsTest extends TestCase
     public function test_rekap_blocks_amounts_when_the_sum_cannot_fit_the_published_total(): void
     {
         $service = app(PublicationService::class);
-        $actor = User::factory()->create(['role' => User::ROLE_OPERATOR]);
+        $actor = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $this->withRekap([
             ['001', 'First', '500000000000000000.00'],
             ['002', 'Second', '500000000000000000.00'],
@@ -157,7 +157,7 @@ class ServiceInvariantsTest extends TestCase
     public function test_rekap_drafts_do_not_replace_the_published_configuration_or_overwrite_a_newer_basis(): void
     {
         $service = app(PublicationService::class);
-        $actor = User::factory()->create(['role' => User::ROLE_OPERATOR]);
+        $actor = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $this->withRekap([['001', 'Balance', '10.10']], function (string $firstPath) use ($service, $actor): void {
             $first = $service->stageRekap($actor, 'BK', $firstPath, 'first.xls', self::REKAP_CONFIG);
             $this->withRekap([['002', 'Other balance', '20.20']], function (string $otherPath) use ($service, $actor, $first): void {

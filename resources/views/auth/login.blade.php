@@ -12,9 +12,9 @@
       <h2 class="login-product">Serap</h2>
       <p class="login-tagline">Pantau sisa anggaran BK, BT, dan BL dalam satu ruang kerja.</p>
       <ul class="login-points">
-        <li>Data diperbarui dari ekspor EFS</li>
-        <li>Setiap versi saldo terlacak</li>
-        <li>Akses sesuai peran dan tercatat</li>
+        <li><x-icon name="check" />Data diperbarui dari ekspor EFS</li>
+        <li><x-icon name="check" />Setiap versi saldo terlacak</li>
+        <li><x-icon name="check" />Akses sesuai peran dan tercatat</li>
       </ul>
     </div>
   </section>
@@ -37,14 +37,14 @@
         <div class="field">
           <label for="npp">NPP</label>
           <div class="control">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+            <x-icon name="user-round" class="ico" />
             <input id="npp" type="text" inputmode="numeric" name="npp" value="{{ old('npp') }}" placeholder="Masukkan NPP" autocomplete="username" maxlength="20" required @if ($errors->has('npp')) aria-invalid="true" aria-describedby="login-errors" @endif>
           </div>
         </div>
         <div class="field">
           <label for="password">Kata sandi</label>
           <div class="control">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <x-icon name="lock-keyhole" class="ico" />
             <input id="password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required @if ($errors->has('password')) aria-invalid="true" aria-describedby="login-errors" @endif>
           </div>
         </div>

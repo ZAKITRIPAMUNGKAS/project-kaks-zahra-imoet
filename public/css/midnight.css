@@ -462,13 +462,6 @@ table { border-collapse: collapse; }
   .ledger-table { min-width: 560px; }
   .ledger-table th, .ledger-table td { padding-inline: var(--s3); }
   .ledger-table td.numeric { font-size: .875rem; }
-  #balance-table .ledger-table { min-width: 0; table-layout: fixed; }
-  #balance-table :is(th, td) { padding-inline: var(--s2); }
-  #balance-table th:nth-child(1) { width: 16%; }
-  #balance-table th:nth-child(2) { width: 43%; }
-  #balance-table th:nth-child(3) { width: 41%; }
-  #balance-table :is(th, td):last-child { display: none; }
-  #balance-table td.amount { white-space: nowrap; font-size: .8125rem; }
   .provenance-inline { display: block; color: var(--text-muted); overflow-wrap: anywhere; }
   .publish-guard { justify-content: flex-end; gap: var(--s2); }
   .publish-guard .button { width: 100%; }

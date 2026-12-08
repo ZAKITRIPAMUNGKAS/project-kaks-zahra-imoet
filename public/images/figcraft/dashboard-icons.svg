@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Vector layers exported from design/dashboard-saldo-bk-bt-bl.figcraft. -->
+  <symbol id="grid" viewBox="-1.5 -1.5 24 24"><path d="M 0 0 L 8 0 L 8 8 L 0 8 L 0 0 Z M 13 0 L 21 0 L 21 8 L 13 8 L 13 0 Z M 0 13 L 8 13 L 8 21 L 0 21 L 0 13 Z M 13 13 L 21 13 L 21 21 L 13 21 L 13 13 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="history" viewBox="-1.5 -1.5 23.103 23.001"><path d="M 0 0.861 L 0 6.861 L 6 6.861 M 1 5.861 C 2.871 1.746 7.271 -0.602 11.731 0.134 C 16.192 0.87 19.603 4.507 20.053 9.006 C 20.503 13.504 17.879 17.744 13.653 19.349 C 9.427 20.954 4.649 19.524 2 15.861 M 10 2.861 L 10 9.861 L 14 12.861" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="upload" viewBox="-1.5 -1.5 25 23"><path d="M 11 15 L 11 0 M 4 7 L 11 0 L 18 7 M 0 13 L 0 20 L 22 20 L 22 13" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="settings" viewBox="-1.5 -1.5 24 24"><path d="M 9 0 L 13 0 L 15 4 L 20 5 L 21 9 L 18 12 L 20 16 L 17 19 L 13 17 L 10 21 L 6 20 L 5 16 L 1 14 L 0 10 L 4 7 L 4 3 L 8 3 L 9 0 Z M 10 7 C 7.791 7 6 8.791 6 11 C 6 13.209 7.791 15 10 15 C 12.209 15 14 13.209 14 11 C 14 8.791 12.209 7 10 7 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="shield" viewBox="-1.5 -1.5 21 25"><path d="M 9 0 L 18 4 L 18 11 C 18 15 13 20 9 22 C 5 20 0 15 0 11 L 0 4 L 9 0 Z M 10 5 L 6 11 L 11 11 L 8 17" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="house" viewBox="-1.5 -1.5 23 22"><path d="M 0 9 L 10 0 L 20 9 M 3 8 L 3 19 L 8 19 L 8 13 L 12 13 L 12 19 L 17 19 L 17 8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="chevron" viewBox="-1.5 -1.5 8 13"><path d="M 0 0 L 5 5 L 0 10" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="person" viewBox="-1.5 -1.5 23 23"><path d="M 10 0 C 7.239 0 5 2.239 5 5 C 5 7.761 7.239 10 10 10 C 12.761 10 15 7.761 15 5 C 15 2.239 12.761 0 10 0 Z M 0 20 C 0.667 14.667 4 12 10 12 C 16 12 19.333 14.667 20 20 L 0 20 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="link" viewBox="-1.5 -1.5 24 20"><path d="M 3 13 L 0 10 L 0 7 L 7 0 L 11 0 L 14 3 M 8 14 L 11 17 L 15 17 L 21 11 L 21 7 L 18 4 M 6 11 L 15 3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="calendar" viewBox="-1.5 -1.5 21 22"><path d="M 0 4 L 18 4 L 18 19 L 0 19 L 0 4 Z M 4 0 L 4 7 M 14 0 L 14 7 M 0 9 L 18 9" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="download" viewBox="-1.5 -1.5 23 23"><path d="M 10 0 L 10 13 M 5 8 L 10 13 L 15 8 M 0 14 L 0 20 L 20 20 L 20 14" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="layers" viewBox="-1.5 -1.5 25 23"><path d="M 0 6 L 11 0 L 22 6 L 11 12 L 0 6 Z M 0 10 L 11 16 L 22 10 L 22 14 L 11 20 L 0 14 L 0 10 Z" fill="#df6a08"/></symbol>
+  <symbol id="log" viewBox="-1.5 -1.5 20 24"><path d="M 0 0 L 17 0 L 17 21 L 0 21 L 0 0 Z M 4 5 L 13 5 M 4 10 L 13 10 M 4 15 L 13 15" fill="none" stroke="#df6a08" stroke-width="1.8"/></symbol>
+  <symbol id="sparkle" viewBox="-1.5 -1.5 17 17"><path d="M 7 0 L 9 5 L 14 7 L 9 9 L 7 14 L 5 9 L 0 7 L 5 5 L 7 0 Z" fill="#5b290a"/></symbol>
+</svg>
