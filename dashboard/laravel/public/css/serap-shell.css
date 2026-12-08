@@ -572,3 +572,18 @@ body.serap-shell .reveal-on-scroll.is-visible {
   body.serap-shell .content > * { animation: none !important; }
   body.serap-shell .reveal-on-scroll { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* ---------- Mobile Polish (<= 600px) ---------- */
+@media (max-width: 600px) {
+  body.serap-shell .serap-sidebar-brand { padding: 10px 14px; }
+  body.serap-shell .serap-nav { scroll-snap-type: x proximity; padding: 0 12px 10px; }
+  body.serap-shell .serap-overview,
+  body.serap-shell .serap-charts,
+  body.serap-shell .serap-summary { gap: 14px; }
+  body.serap-shell .serap-controls { flex-wrap: wrap; gap: 8px; }
+  body.serap-shell .search { width: 100%; }
+  body.serap-shell .serap-balance-value { font-size: 22px; white-space: nowrap; }
+  body.serap-shell .table-scroller .ledger-table { min-width: 540px; }
+  body.serap-shell .table-scroller .ledger-table :is(th, td) { padding: 10px 12px; }
+  body.serap-shell .serap-insight { border-radius: 14px; }
+}

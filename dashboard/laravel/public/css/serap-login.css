@@ -238,3 +238,74 @@ form { margin-top: 24px; }
 @media (prefers-reduced-motion: no-preference) {
   .control input, .login-submit { transition: border-color .15s, background-color .15s; }
 }
+
+/* ---------- Login Polish & Card Framing ---------- */
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 48px 32px 28px;
+}
+
+.login-form-wrap {
+  margin: auto 0;
+  width: 100%;
+  max-width: 430px;
+  padding: 36px 34px;
+  background: rgb(255 255 255 / .96);
+  backdrop-filter: blur(8px);
+  border: 1px solid #e5ebee;
+  border-radius: 20px;
+  box-shadow: 0 18px 48px -24px rgb(16 27 41 / .14);
+}
+
+.login-panel .control {
+  height: 46px;
+  border-radius: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.login-panel .control:focus-within {
+  border-color: #0c6f7d;
+  box-shadow: 0 0 0 3px rgb(12 111 125 / .14);
+}
+
+.login-submit {
+  height: 46px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background 160ms ease, transform 120ms ease;
+}
+
+.login-submit:active {
+  transform: translateY(1px);
+}
+
+.login-copy {
+  margin-top: 24px;
+  text-align: center;
+}
+
+@keyframes loginReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-brand-body,
+.login-form-wrap {
+  animation: loginReveal 420ms cubic-bezier(.2, .7, .25, 1) both;
+}
+
+.login-form-wrap {
+  animation-delay: 80ms;
+}
+
+@media (max-width: 900px) {
+  .login-panel { padding: 28px 18px 24px; }
+  .login-form-wrap { padding: 26px 20px; border-radius: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-brand-body, .login-form-wrap { animation: none !important; }
+}
