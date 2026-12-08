@@ -188,9 +188,6 @@ class PublicationService
         $errors = [];
 
         $basis = $this->resolveBasisSnapshot($state->category, $period);
-        if ($basis === null) {
-            $errors[] = "Belum ada saldo rekap yang diterbitkan untuk kategori {$state->category}.";
-        }
         $activeMapping = $state->activeMappingVersion;
 
         if ($activeMapping === null) {
