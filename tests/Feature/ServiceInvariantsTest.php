@@ -107,7 +107,7 @@ class ServiceInvariantsTest extends TestCase
         $this->assertNull($previousEfs->balance_before_journal);
     }
 
-    public function test_efs_cannot_start_without_a_published_rekap(): void
+    public function test_efs_can_publish_directly_without_initial_rekap(): void
     {
         $service = app(PublicationService::class);
         $actor = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -117,8 +117,8 @@ class ServiceInvariantsTest extends TestCase
 
         $draft = $service->stageEfs($actor, 'BL', '2026-11', '2026-11-30', $this->efs([['02.001', '1.00', '1.00']]), 'efs.tsv');
 
-        $this->assertFalse($draft->canPublish());
-        $this->assertCount(1, $draft->blocking_errors);
+        $this->assertTrue($draft->canPublish());
+        $this->assertSame([], $draft->blocking_errors);
     }
 
     public function test_reactivating_an_archived_mapping_with_a_stale_model_keeps_one_consistent_active_version(): void
