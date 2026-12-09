@@ -52,7 +52,7 @@
     </div>
   @endif
 
-  <div class="bento review-body">
+  <div class="bento review-body" style="grid-template-columns: minmax(0, 1fr);">
     <section class="balance-hero" aria-labelledby="review-balance-title">
       <h2 class="hero-label" id="review-balance-title">Saldo yang akan diterbitkan</h2>
       <p class="hero-amount numeric">Rp {{ number_format((float) $totalPublished, 0, ',', '.') }}</p>
