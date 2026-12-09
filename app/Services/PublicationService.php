@@ -343,9 +343,6 @@ class PublicationService
                     'basis' => 'Snapshot basis telah berubah sejak draf dibuat. Silakan tinjau ulang draf baru.',
                 ]);
             }
-            if ($freshDraft->kind === 'efs' && $currentBasis === null) {
-                throw ValidationException::withMessages(['basis' => 'Terbitkan saldo rekap sebelum menerbitkan EFS.']);
-            }
             if ($freshDraft->kind === 'rekap' && $freshDraft->source_config === null) {
                 throw ValidationException::withMessages(['draft' => 'Konfigurasi kolom draf tidak tersedia. Silakan unggah ulang.']);
             }
