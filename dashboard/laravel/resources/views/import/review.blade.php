@@ -62,26 +62,6 @@
         {{ $efsCount }} saldo diperbarui · {{ $carriedCount }} dibawa dari basis
       </p>
     </section>
-
-    <section class="panel reconcile-panel" aria-labelledby="compare-title">
-      @if(!empty($rec['parents']))
-        @php($firstParent = $rec['parents'][0])
-        <h2 id="compare-title">Rekonsiliasi <span class="muted">· Induk {{ $firstParent['task_number'] }}</span></h2>
-        <dl class="compare-list">
-          <div class="compare-row"><dt>Saldo induk</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['parent_after'], 0, ',', '.') }}</dd></div>
-          <div class="compare-row"><dt>Jumlah rincian</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['detail_sum_after'], 0, ',', '.') }}</dd></div>
-          <div class="compare-row difference"><dt>Selisih</dt><dd class="numeric">Rp {{ number_format((float) $firstParent['difference_after'], 0, ',', '.') }}</dd></div>
-        </dl>
-        <p class="muted formula">Jumlah rincian dikurangi saldo induk.</p>
-      @else
-        <h2 id="compare-title">Rekonsiliasi</h2>
-        <dl class="compare-list">
-          <div class="compare-row"><dt>Jumlah baris</dt><dd class="numeric">{{ count($draft->preview_rows ?? []) }}</dd></div>
-          <div class="compare-row"><dt>Total rincian</dt><dd class="numeric">Rp {{ number_format((float) $totalPublished, 0, ',', '.') }}</dd></div>
-        </dl>
-        <p class="muted formula">Tidak ada baris induk pada berkas ini.</p>
-      @endif
-    </section>
   </div>
 
   @if($hasDiff)
