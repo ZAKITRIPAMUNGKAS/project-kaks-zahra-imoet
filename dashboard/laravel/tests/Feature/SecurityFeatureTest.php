@@ -194,6 +194,15 @@ class SecurityFeatureTest extends TestCase
         $this->assertDatabaseCount('mapping_versions', 0);
     }
 
+    public function test_mapping_proposal_rejects_pasted_spreadsheet_total_row(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]))
+            ->post(route('mapping.store'), ['category' => 'BK', 'pairs_text' => "01.001\t3709367291\t=SUM(AR3:AR90)\n01.002\t5060030001\tBeban Kertas"])
+            ->assertSessionHasErrors('pairs');
+
+        $this->assertDatabaseCount('mapping_versions', 0);
+    }
+
     public function test_account_password_cannot_exceed_bcrypt_limit_in_bytes(): void
     {
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]))

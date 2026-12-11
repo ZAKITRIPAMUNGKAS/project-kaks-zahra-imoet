@@ -95,11 +95,15 @@
 @include('dashboard.overview')
 
 <section id="data-saldo" class="panel ledger" aria-labelledby="detail-title">
-  <header class="section-head">
-    <div>
-      <h2 id="detail-title">Rincian saldo</h2>
+  <header class="section-head ledger-head">
+    <div class="ledger-title">
+      <h2 id="detail-title">Rincian saldo <span class="ledger-count">{{ number_format($rows->total(), 0, ',', '.') }} akun</span></h2>
       <p class="muted">Saldo terbit dan sumber setiap akun.</p>
     </div>
+    <div class="ledger-tools">
+    <a class="button quiet ledger-history" href="{{ route('history', ['category' => $category]) }}">
+      <x-icon name="history" /> Lihat riwayat
+    </a>
     <form method="GET" action="{{ route('dashboard') }}" class="filters">
       <input type="hidden" name="category" value="{{ $category }}">
       @if($snapshot)
@@ -114,29 +118,38 @@
         <input type="search" name="q" value="{{ $search }}" placeholder="Cari akun">
       </label>
     </form>
+    </div>
   </header>
 
   <div class="table-scroller" id="balance-table" tabindex="0" role="region" aria-label="Tabel rincian saldo">
-    <table class="ledger-table">
+    <table class="ledger-table saldo-table">
+      <colgroup>
+        <col class="col-task">
+        <col class="col-sl">
+        <col>
+        <col class="col-go">
+      </colgroup>
       <thead>
         <tr>
           <th scope="col">Task</th>
           <th scope="col">SL</th>
           <th scope="col">Nama SL</th>
+          <th scope="col"><span class="sr-only">Buka</span></th>
         </tr>
       </thead>
       <tbody>
         @forelse($rows as $row)
           <tr>
-            <td class="account-code">{{ $row->efs_task_number ?: '—' }}</td>
-            <td class="account-code">{{ $row->rekap_code }}</td>
-            <td>
+            <td><span class="task-badge">{{ $row->efs_task_number ?: '—' }}</span></td>
+            <td class="sl-code">{{ $row->rekap_code }}</td>
+            <td class="account-name">
               <a href="{{ route('balances.detail', ['snapshot' => $snapshot, 'row' => $row->id]) }}">{{ $row->account_name }}</a>
             </td>
+            <td class="row-go"><x-icon name="chevron-right" /></td>
           </tr>
         @empty
           <tr>
-            <td colspan="3" class="muted" style="text-align: center; padding: 2rem;">Tidak ada akun yang cocok atau belum ada saldo terbit.</td>
+            <td colspan="4" class="muted" style="text-align: center; padding: 2rem;">Tidak ada akun yang cocok atau belum ada saldo terbit.</td>
           </tr>
         @endforelse
       </tbody>
@@ -144,16 +157,13 @@
   </div>
 
   <footer class="ledger-footer">
-    <span class="muted">Menampilkan {{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }} dari {{ $rows->total() }} akun</span>
-    <a class="button quiet" href="{{ route('history', ['category' => $category]) }}">
-      Lihat riwayat <x-icon name="arrow-right" />
-    </a>
+    <span class="muted">Menampilkan <strong>{{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }}</strong> dari {{ $rows->total() }} akun</span>
+    @if($rows->hasPages())
+      <div class="ledger-pagination">
+        {{ $rows->onEachSide(1)->links('vendor.pagination.serap', ['label' => 'Halaman rincian saldo']) }}
+      </div>
+    @endif
   </footer>
-  @if($rows->hasPages())
-    <div class="ledger-pagination">
-      {{ $rows->onEachSide(0)->links('vendor.pagination.serap', ['label' => 'Halaman rincian saldo']) }}
-    </div>
-  @endif
 </section>
 <script>
   document.querySelector('.serap-copy').addEventListener('click', async (event) => {

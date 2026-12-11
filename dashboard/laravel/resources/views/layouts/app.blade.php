@@ -15,9 +15,9 @@
 <meta name="twitter:title" content="Serap">
 <meta name="twitter:description" content="Pantau sisa anggaran BK, BT, dan BL dalam satu ruang kerja.">
 <meta name="twitter:image" content="{{ url('/images/serap/og-preview.jpg') }}">
-<link rel="stylesheet" href="{{ asset('css/midnight.css') }}">
-<link rel="stylesheet" href="{{ asset('css/serap-shell.css') }}">
-<link rel="stylesheet" href="{{ asset('css/serap-motion.css') }}">
+<link rel="stylesheet" href="{{ asset('css/midnight.css') }}?v={{ filemtime(public_path('css/midnight.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/serap-shell.css') }}?v={{ filemtime(public_path('css/serap-shell.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/serap-motion.css') }}?v={{ filemtime(public_path('css/serap-motion.css')) }}">
 <style>
   .input, select.input, textarea.input { width: 100%; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: var(--r-sm); font: inherit; background: var(--white); color: var(--text); }
   textarea.input { font-family: var(--mono); font-size: var(--fs-sm); }
