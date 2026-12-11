@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BudgetGroup;
 use App\Models\Snapshot;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -113,6 +114,79 @@ class ExcelExporter
             $groupSheet->freezePane('A2');
             foreach (range('A', 'D') as $col) {
                 $groupSheet->getColumnDimension($col)->setAutoSize(true);
+            }
+        }
+
+        $allSnapshots = Snapshot::with('rows')
+            ->where('category', $snapshot->category)
+            ->orderByRaw('COALESCE(effective_on, published_at) ASC')
+            ->orderBy('id')
+            ->get();
+
+        if ($allSnapshots->isNotEmpty()) {
+            $histSheet = $spreadsheet->createSheet();
+            $histSheet->setTitle('Riwayat Per Tanggal');
+            $histSheet->setCellValue('A1', 'Kode Rekap');
+            $histSheet->setCellValue('B1', 'Task Number EFS');
+            $histSheet->setCellValue('C1', 'Nama SL');
+
+            $colIdx = 4;
+            foreach ($allSnapshots as $snap) {
+                $colLetter = Coordinate::stringFromColumnIndex($colIdx);
+                $histSheet->setCellValue($colLetter.'1', $snap->dateVersionLabel());
+                $colIdx++;
+            }
+
+            $lastColLetter = Coordinate::stringFromColumnIndex($colIdx - 1);
+            $histSheet->getStyle("A1:{$lastColLetter}1")->applyFromArray([
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3FB0']],
+            ]);
+
+            $accounts = [];
+            foreach ($allSnapshots as $snap) {
+                foreach ($snap->rows as $r) {
+                    if ($r->is_subtotal) {
+                        continue;
+                    }
+                    $code = (string) $r->rekap_code;
+                    if (! isset($accounts[$code])) {
+                        $accounts[$code] = [
+                            'rekap_code' => $code,
+                            'efs_task_number' => (string) ($r->efs_task_number ?? ''),
+                            'account_name' => (string) $r->account_name,
+                            'balances' => [],
+                        ];
+                    }
+                    $accounts[$code]['balances'][$snap->id] = (float) $r->balance_after_journal;
+                }
+            }
+
+            $hRow = 2;
+            foreach ($accounts as $acc) {
+                $histSheet->setCellValueExplicit("A{$hRow}", $acc['rekap_code'], DataType::TYPE_STRING);
+                $histSheet->setCellValueExplicit("B{$hRow}", $acc['efs_task_number'], DataType::TYPE_STRING);
+                $histSheet->setCellValueExplicit("C{$hRow}", $acc['account_name'], DataType::TYPE_STRING);
+
+                $cIdx = 4;
+                foreach ($allSnapshots as $snap) {
+                    $colLetter = Coordinate::stringFromColumnIndex($cIdx);
+                    if (array_key_exists($snap->id, $acc['balances'])) {
+                        $histSheet->setCellValue($colLetter.$hRow, $acc['balances'][$snap->id]);
+                    }
+                    $cIdx++;
+                }
+                $hRow++;
+            }
+
+            if ($hRow > 2) {
+                $lastH = $hRow - 1;
+                $histSheet->getStyle("D2:{$lastColLetter}{$lastH}")->getNumberFormat()->setFormatCode('#,##0.00');
+                $histSheet->getStyle("D2:{$lastColLetter}{$lastH}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            }
+            $histSheet->freezePane('D2');
+            for ($i = 1; $i < $colIdx; $i++) {
+                $histSheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setAutoSize(true);
             }
         }
 

@@ -25,7 +25,7 @@ class FixedParameterSeeder extends Seeder
                 ['efs_task_number' => '01.006', 'rekap_code' => '5060030004', 'account_name' => 'Beban Materai'],
                 ['efs_task_number' => '01.007', 'rekap_code' => '5060060001', 'account_name' => 'Beban Pengangkutan dan Pengepakan'],
                 ['efs_task_number' => '01.008', 'rekap_code' => '5060090002', 'account_name' => 'Beban Pengadaan Air'],
-                ['efs_task_number' => '01.009', 'rekap_code' => '5060030005', 'account_name' => 'Beban Rapat Kerja'],
+                ['e8fs_task_number' => '01.009', 'rekap_code' => '5060030005', 'account_name' => 'Beban Rapat Kerja'],
                 ['efs_task_number' => '01.010', 'rekap_code' => '5060030006', 'account_name' => 'Beban Pengelolaan Arsip'],
                 ['efs_task_number' => '01.011', 'rekap_code' => '5060030007', 'account_name' => 'Beban Bisnis Kartu & Merchant'],
                 ['efs_task_number' => '01.012', 'rekap_code' => '5060030008', 'account_name' => 'Beban pengamanan dan penerbitan'],
