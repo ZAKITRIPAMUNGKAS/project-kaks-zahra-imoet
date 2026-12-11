@@ -4,7 +4,6 @@
 
 @section('content')
 @php
-  $totalRows = $snapshot?->rows->where('is_subtotal', false)->count() ?? 0;
   $periodLabel = static fn (string $period, string $format = 'F Y') => $period === 'initial'
     ? 'Rekap awal'
     : \Illuminate\Support\Carbon::createFromFormat('!Y-m', $period)->locale('id')->translatedFormat($format);
@@ -145,11 +144,16 @@
   </div>
 
   <footer class="ledger-footer">
-    <span class="muted">{{ $rows->count() }} dari {{ $totalRows }} akun ditampilkan</span>
+    <span class="muted">Menampilkan {{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }} dari {{ $rows->total() }} akun</span>
     <a class="button quiet" href="{{ route('history', ['category' => $category]) }}">
       Lihat riwayat <x-icon name="arrow-right" />
     </a>
   </footer>
+  @if($rows->hasPages())
+    <div class="ledger-pagination" aria-label="Navigasi halaman rincian saldo">
+      {{ $rows->onEachSide(1)->links() }}
+    </div>
+  @endif
 </section>
 <script>
   document.querySelector('.serap-copy').addEventListener('click', async (event) => {

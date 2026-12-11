@@ -55,11 +55,18 @@
               @endif
             </td>
             <td class="numeric amount">Rp {{ number_format((float) $snap->total_balance, 0, ',', '.') }}</td>
-            <td class="row-actions">
+            <td class="history-actions">
               <a class="button quiet" href="{{ route('dashboard', ['snapshot' => $snap->id]) }}">Buka</a>
               <a class="button secondary" href="{{ route('export', $snap) }}">
                 <x-icon name="download" />Ekspor
               </a>
+              @if(auth()->user()->isAdmin() && !$snap->is_active)
+                <form method="POST" action="{{ route('history.destroy', $snap) }}" onsubmit="return confirm('Hapus arsip versi ini secara permanen? Data yang dihapus tidak dapat dipulihkan.')">
+                  @csrf
+                  @method('DELETE')
+                  <button class="button history-delete" type="submit">Hapus</button>
+                </form>
+              @endif
             </td>
           </tr>
         @empty
