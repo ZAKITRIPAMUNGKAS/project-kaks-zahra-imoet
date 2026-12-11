@@ -9,6 +9,7 @@ use App\Services\SpreadsheetReader;
 use ErrorException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -241,12 +242,27 @@ class ImportController extends Controller
         return redirect()->route('import.review', $draft);
     }
 
-    public function review(ImportDraft $draft): View
+    public function review(Request $request, ImportDraft $draft): View
     {
         $draft->load(['mappingVersion', 'basisSnapshot', 'creator']);
+        $previewRows = collect($draft->preview_rows ?? []);
+        $perPage = 10;
+        $lastPage = max(1, (int) ceil($previewRows->count() / $perPage));
+        $currentPage = min(LengthAwarePaginator::resolveCurrentPage(), $lastPage);
+        $previewRows = new LengthAwarePaginator(
+            $previewRows->forPage($currentPage, $perPage)->values(),
+            $previewRows->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ],
+        );
 
         return view('import.review', [
             'draft' => $draft,
+            'previewRows' => $previewRows,
         ]);
     }
 

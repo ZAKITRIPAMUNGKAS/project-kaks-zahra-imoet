@@ -420,31 +420,35 @@ body.serap-shell .history-actions form { margin: 0; }
 body.serap-shell .history-delete { border-color: #f1c7c3; color: #a12b22; background: #fff; }
 body.serap-shell .history-delete:hover { border-color: #d99a94; background: #fff2f0; color: #842018; }
 body.serap-shell .history-delete:focus-visible { outline: 2px solid #a12b22; outline-offset: 2px; }
-body.serap-shell .ledger-pagination { display: flex; justify-content: flex-end; margin-top: var(--serap-space); }
-body.serap-shell .ledger-pagination nav { display: flex; justify-content: flex-end; width: 100%; }
-body.serap-shell .ledger-pagination nav > div:first-child { display: none; }
-body.serap-shell .ledger-pagination nav > div:last-child,
-body.serap-shell .ledger-pagination nav > div:last-child > div,
-body.serap-shell .ledger-pagination nav > div:last-child > div > span { display: flex; align-items: center; }
-body.serap-shell .ledger-pagination nav > div:last-child > div > span > :is(a, span),
-body.serap-shell .ledger-pagination nav > div:last-child > div > :is(a, span) {
+body.serap-shell .ledger-pagination { display: flex; justify-content: flex-end; margin-top: .75rem; }
+body.serap-shell .pagination-nav { max-width: 100%; }
+body.serap-shell .pagination-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
+body.serap-shell .pagination-controls :is(.pagination-step, .pagination-number) {
   display: inline-flex;
   min-width: 2.5rem;
   min-height: 2.5rem;
   align-items: center;
   justify-content: center;
-  padding: .45rem .7rem;
+  padding: .4rem;
   border: 1px solid var(--serap-line);
+  border-radius: .625rem;
   background: var(--card);
   color: var(--serap-ink);
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
-body.serap-shell .ledger-pagination nav [aria-current="page"] > span { background: var(--serap-teal-700); color: #fff; }
-body.serap-shell .ledger-pagination nav [aria-disabled="true"] > span { color: var(--text-muted); }
-body.serap-shell .ledger-pagination nav a:hover { background: var(--ice); }
-body.serap-shell .ledger-pagination nav a:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--serap-teal-700); outline-offset: 2px; }
-body.serap-shell .ledger-pagination nav svg { width: 1rem; height: 1rem; }
+body.serap-shell .pagination-controls .pagination-number[aria-current="page"] { border-color: var(--serap-teal-700); background: var(--serap-teal-700); color: #fff; font-weight: 650; }
+body.serap-shell .pagination-controls .pagination-step[aria-disabled="true"] { color: var(--text-muted); background: var(--frost); }
+body.serap-shell .pagination-controls :is(a.pagination-step, a.pagination-number):hover { border-color: var(--serap-teal-700); background: var(--ice); }
+body.serap-shell .pagination-controls a:focus-visible { outline: 2px solid var(--serap-teal-700); outline-offset: 2px; }
+body.serap-shell .pagination-controls .pagination-ellipsis { min-width: 1.25rem; color: var(--text-muted); text-align: center; }
+body.serap-shell .pagination-controls .icon { width: 1rem; height: 1rem; }
+@media (max-width: 32rem) {
+  body.serap-shell .ledger-pagination { justify-content: center; }
+  body.serap-shell .pagination-controls { gap: .2rem; }
+  body.serap-shell .pagination-controls :is(.pagination-step, .pagination-number) { min-width: 2.25rem; min-height: 2.25rem; }
+}
 body.serap-shell .compare-row dd { white-space: normal; }
 body.serap-shell .summary-amount { font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
 body.serap-shell .stepper { border: 1px solid var(--serap-line); }

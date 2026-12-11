@@ -243,6 +243,20 @@ class DashboardController extends Controller
                 || str_contains(mb_strtolower($item['account_name']), $q);
         })->values();
 
+        $perPage = 10;
+        $lastPage = max(1, (int) ceil($filtered->count() / $perPage));
+        $currentPage = min(LengthAwarePaginator::resolveCurrentPage(), $lastPage);
+        $rows = new LengthAwarePaginator(
+            $filtered->forPage($currentPage, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ],
+        );
+
         $groupRows = collect();
         $codeToGroups = [];
         $groupsQuery = BudgetGroup::orderBy('category')->orderBy('name');
@@ -267,7 +281,7 @@ class DashboardController extends Controller
             'category' => $category,
             'search' => $search,
             'counts' => $counts,
-            'rows' => $filtered,
+            'rows' => $rows,
             'groupRows' => $groupRows,
             'codeToGroups' => $codeToGroups,
         ]);
