@@ -77,4 +77,12 @@ class Snapshot extends Model
     {
         return 'v'.str_pad((string) $this->version_number, 2, '0', STR_PAD_LEFT);
     }
+
+    public function dateVersionLabel(): string
+    {
+        $date = $this->effective_on ?? $this->published_at;
+        $dateText = $date ? $date->translatedFormat('d M Y') : '-';
+
+        return "{$dateText} ({$this->versionLabel()})";
+    }
 }

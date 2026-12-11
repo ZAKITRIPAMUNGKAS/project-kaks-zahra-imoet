@@ -46,7 +46,7 @@
           <tr>
             <td>{{ $snap->period }}</td>
             <td><strong>{{ $snap->category }}</strong></td>
-            <td class="account-code">{{ $snap->versionLabel() }}</td>
+            <td class="account-code">{{ $snap->dateVersionLabel() }}</td>
             <td>
               @if($snap->is_active)
                 <span class="pill success">Aktif</span>

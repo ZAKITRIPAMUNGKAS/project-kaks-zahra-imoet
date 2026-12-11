@@ -83,8 +83,9 @@ class DashboardController extends Controller
         if ($requestedPeriod === null) {
             $activeStates = CategoryState::with('activeSnapshot')->get()->keyBy('category');
             foreach (CategoryState::CATEGORIES as $catKey) {
-                if ($categoryTotals[$catKey] === null && $activeStates[$catKey]?->activeSnapshot !== null) {
-                    $categoryTotals[$catKey] = $activeStates[$catKey]->activeSnapshot->total_balance;
+                $catSnap = $activeStates->get($catKey)?->activeSnapshot;
+                if ($categoryTotals[$catKey] === null && $catSnap !== null) {
+                    $categoryTotals[$catKey] = $catSnap->total_balance;
                 }
             }
         }
