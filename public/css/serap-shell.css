@@ -449,6 +449,58 @@ body.serap-shell .pagination-controls .icon { width: 1rem; height: 1rem; }
   body.serap-shell .pagination-controls { gap: .2rem; }
   body.serap-shell .pagination-controls :is(.pagination-step, .pagination-number) { min-width: 2.25rem; min-height: 2.25rem; }
 }
+/* Rincian saldo ledger */
+body.serap-shell .ledger-head { align-items: flex-end; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+body.serap-shell .ledger-title h2 { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+body.serap-shell .ledger-title p { margin-top: .2rem; }
+body.serap-shell .ledger-count {
+  display: inline-flex; align-items: center; padding: .15rem .55rem;
+  border-radius: var(--r-pill); background: var(--ice); color: var(--serap-teal-700);
+  font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+body.serap-shell .ledger-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+body.serap-shell .ledger-tools .filters { flex-wrap: nowrap; }
+body.serap-shell .ledger-history { min-height: 40px; color: var(--serap-teal-700); font-weight: 600; }
+body.serap-shell .ledger-history .icon { width: 1rem; height: 1rem; }
+@container saldo-ledger (width < 40rem) {
+  body.serap-shell .ledger-tools { width: 100%; flex-wrap: nowrap; }
+  body.serap-shell #data-saldo .ledger-tools .filters { flex: 1 1 auto; order: -1; width: auto; }
+  body.serap-shell .ledger-history { flex: none; padding-inline: .5rem; }
+}
+body.serap-shell #data-saldo .table-scroller { border: 1px solid var(--serap-line); border-radius: .75rem; }
+body.serap-shell .saldo-table { table-layout: fixed; }
+body.serap-shell .saldo-table .col-task { width: 7.5rem; }
+body.serap-shell .saldo-table .col-sl { width: 9.5rem; }
+body.serap-shell .saldo-table .col-go { width: 2.75rem; }
+body.serap-shell .saldo-table thead th {
+  padding-block: .7rem; background: #f4f8fa; color: var(--text-muted);
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  border-bottom: 1px solid var(--serap-line);
+}
+body.serap-shell .saldo-table :is(th, td) { padding-inline: 1rem; }
+body.serap-shell .saldo-table td { padding-block: .7rem; border-bottom-color: var(--serap-line); }
+body.serap-shell .saldo-table tbody tr { position: relative; }
+body.serap-shell .saldo-table tbody tr:hover { background: #f5fafb; }
+body.serap-shell .task-badge {
+  display: inline-block; padding: .15rem .5rem; border-radius: .375rem;
+  background: var(--ice); color: var(--serap-teal-700);
+  font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+body.serap-shell .sl-code { color: var(--text-muted); font-family: var(--mono); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+body.serap-shell .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.serap-shell .account-name a { color: var(--serap-ink); font-weight: 400; text-decoration: none; }
+body.serap-shell .account-name a::after { content: ""; position: absolute; inset: 0; }
+body.serap-shell .saldo-table tbody tr:hover .account-name a { color: var(--serap-teal-700); }
+body.serap-shell .account-name a:focus-visible { outline: none; }
+body.serap-shell .saldo-table tbody tr:has(a:focus-visible) { outline: 2px solid var(--serap-teal-700); outline-offset: -2px; }
+body.serap-shell #balance-table .saldo-table td.row-go { padding-inline: 0 1rem; color: #a3b1b8; text-align: right; line-height: 0; }
+body.serap-shell .row-go .icon { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease), color var(--dur) var(--ease); }
+body.serap-shell .saldo-table tbody tr:hover .row-go .icon { color: var(--serap-teal-700); transform: translateX(2px); }
+body.serap-shell #data-saldo .ledger-footer { padding-top: 1rem; gap: .75rem 1rem; }
+body.serap-shell #data-saldo .ledger-footer strong { color: var(--serap-ink); font-weight: 600; }
+body.serap-shell #data-saldo .ledger-pagination { margin-top: 0; }
+body.serap-shell #data-saldo .pagination-controls :is(.pagination-step, .pagination-number) { min-width: 2.25rem; min-height: 2.25rem; }
+
 body.serap-shell .compare-row dd { white-space: normal; }
 body.serap-shell .summary-amount { font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
 body.serap-shell .stepper { border: 1px solid var(--serap-line); }
@@ -494,6 +546,11 @@ body.serap-shell .stepper li[aria-current="step"] .step-index { background: var(
   body.serap-shell #balance-table :is(th, td) { padding-inline: .5rem; }
   body.serap-shell #balance-table th:nth-child(1) { width: 4.5rem; }
   body.serap-shell #balance-table th:nth-child(3) { width: min(46%, 9rem); }
+  body.serap-shell #balance-table .saldo-table th:nth-child(3) { width: auto; }
+  body.serap-shell #balance-table .saldo-table .col-task { width: 5.5rem; }
+  body.serap-shell #balance-table .saldo-table .col-sl { width: 7.5rem; }
+  body.serap-shell #balance-table .saldo-table .col-go { width: 0; }
+  body.serap-shell #balance-table .account-name { white-space: normal; }
   body.serap-shell #balance-table :is(th, td):nth-child(4) { display: none; }
   body.serap-shell #balance-table td { overflow-wrap: anywhere; }
   body.serap-shell #balance-table td.amount { font-size: var(--fs-sm); white-space: normal; }

@@ -31,6 +31,61 @@ class PublicationService
         return CategoryState::firstOrCreate(['category' => $category]);
     }
 
+    /**
+     * Determine whether a value is spreadsheet formula text, such as "=SUM(AR3:AR90)", rather than data.
+     */
+    public static function isSpreadsheetFormula(string $value): bool
+    {
+        return str_starts_with(ltrim($value), '=');
+    }
+
+    /**
+     * Block EFS rows whose Task Name is a ledger (SL) code that disagrees with the mapped rekap code.
+     *
+     * @param  list<array{task_number: string, task_name: string}>  $efsRows
+     * @param  array<string, array{efs_task_number: string, rekap_code: string}>  $mappingByEfs
+     * @return list<string>
+     */
+    private function ledgerCodeMismatchErrors(array $efsRows, array $mappingByEfs): array
+    {
+        $mappedRekapCodes = array_flip(array_column($mappingByEfs, 'rekap_code'));
+        $mismatches = [];
+        $shiftedCount = 0;
+
+        foreach ($efsRows as $row) {
+            $pair = $mappingByEfs[$row['task_number']] ?? null;
+            $efsCode = trim($row['task_name']);
+            if ($pair === null || ! self::isLedgerCode($efsCode) || ! self::isLedgerCode($pair['rekap_code'])
+                || $efsCode === $pair['rekap_code']) {
+                continue;
+            }
+
+            $mismatches[] = "{$row['task_number']}: EFS {$efsCode}, pemetaan {$pair['rekap_code']}";
+            if (isset($mappedRekapCodes[$efsCode])) {
+                $shiftedCount++;
+            }
+        }
+
+        if ($mismatches === []) {
+            return [];
+        }
+
+        $examples = implode('; ', array_slice($mismatches, 0, 5));
+        $more = count($mismatches) > 5 ? ' dan '.(count($mismatches) - 5).' lainnya' : '';
+        $hint = $shiftedCount > 0
+            ? " {$shiftedCount} kode SL dari EFS ada di pasangan Task lain, kemungkinan pemetaan bergeser baris."
+            : '';
+
+        return [
+            count($mismatches)." baris EFS memiliki kode SL berbeda dengan pemetaan aktif ({$examples}{$more}).{$hint} Perbaiki pemetaan sebelum menerbitkan.",
+        ];
+    }
+
+    private static function isLedgerCode(string $value): bool
+    {
+        return preg_match('/\A[0-9]{6,}\z/', $value) === 1;
+    }
+
     public function proposeMapping(User $actor, string $category, array $pairs): MappingVersion
     {
         $state = $this->ensureCategoryState($category);
@@ -55,6 +110,14 @@ class PublicationService
                 throw ValidationException::withMessages([
                     'pairs' => "Kode rekap ganda pada pemetaan: {$rekap} (baris ".($idx + 1).').',
                 ]);
+            }
+
+            foreach ([$efs, $rekap, $name] as $value) {
+                if (self::isSpreadsheetFormula($value)) {
+                    throw ValidationException::withMessages([
+                        'pairs' => 'Baris '.($idx + 1).": berisi teks rumus Excel ({$value}). Tempel nilai, bukan rumus, dan jangan sertakan baris total.",
+                    ]);
+                }
             }
 
             $seenEfs[$efs] = true;
@@ -214,6 +277,8 @@ class PublicationService
             }
         }
 
+        $errors = array_merge($errors, $this->ledgerCodeMismatchErrors($parsed['rows'], $mappingByEfs));
+
         $efsMappedByRekap = [];
         foreach ($parsed['rows'] as $row) {
             $taskNo = $row['task_number'];
@@ -228,7 +293,7 @@ class PublicationService
                     'rekap_code' => $pair['rekap_code'],
                     'efs_task_number' => $taskNo,
                     'efs_task_name' => $row['task_name'],
-                    'account_name' => $pair['account_name'] !== '' ? $pair['account_name'] : $row['task_name'],
+                    'account_name' => $pair['account_name'] !== '' && ! self::isSpreadsheetFormula($pair['account_name']) ? $pair['account_name'] : $row['task_name'],
                     'balance_before_journal' => $row['balance_before_journal'],
                     'balance_after_journal' => $row['balance_after_journal'],
                     'source' => 'efs',
