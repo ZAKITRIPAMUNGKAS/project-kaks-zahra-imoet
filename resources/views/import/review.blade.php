@@ -109,7 +109,7 @@
 
   <section class="panel ledger" style="margin-top: 1.25rem;">
     <header class="section-head">
-      <div><h2>Pratinjau baris saldo</h2><p class="muted">Kode, nilai sebelum/sesudah jurnal, dan sumber setiap akun.</p></div>
+      <div><h2>Pratinjau baris saldo</h2><p class="muted">Menampilkan {{ $previewRows->firstItem() ?? 0 }}–{{ $previewRows->lastItem() ?? 0 }} dari {{ $previewRows->total() }} baris. Nilai saldo dan sumber setiap akun.</p></div>
     </header>
     <div class="table-scroller" tabindex="0">
       <table class="ledger-table">
@@ -123,7 +123,7 @@
           </tr>
         </thead>
         <tbody>
-          @forelse($draft->preview_rows ?? [] as $row)
+          @forelse($previewRows as $row)
             <tr>
               <td class="account-code">{{ $row['efs_task_number'] ?: '—' }}</td>
               <td class="account-code">{{ $row['rekap_code'] }}</td>
@@ -145,6 +145,11 @@
         </tbody>
       </table>
     </div>
+    @if($previewRows->hasPages())
+      <div class="ledger-pagination">
+        {{ $previewRows->onEachSide(0)->links('vendor.pagination.serap', ['label' => 'Halaman pratinjau saldo']) }}
+      </div>
+    @endif
   </section>
 </section>
 @endsection

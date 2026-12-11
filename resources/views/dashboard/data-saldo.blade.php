@@ -71,7 +71,7 @@
   <header class="section-head">
     <div>
       <h2 id="data-saldo-title">Daftar akun terbit</h2>
-      <p class="muted">Menampilkan {{ $rows->count() }} dari {{ $counts['ALL'] ?? 0 }} akun aktif.</p>
+      <p class="muted">Menampilkan {{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }} dari {{ $rows->total() }} akun.</p>
     </div>
   </header>
 
@@ -115,6 +115,11 @@
   </div>
   @else
     <div class="empty"><p>Belum ada data saldo terbit yang cocok.</p></div>
+  @endif
+  @if($rows->hasPages())
+    <div class="ledger-pagination">
+      {{ $rows->onEachSide(0)->links('vendor.pagination.serap', ['label' => 'Halaman data saldo']) }}
+    </div>
   @endif
 </section>
 @endsection

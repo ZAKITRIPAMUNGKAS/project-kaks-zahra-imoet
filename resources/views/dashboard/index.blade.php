@@ -150,8 +150,8 @@
     </a>
   </footer>
   @if($rows->hasPages())
-    <div class="ledger-pagination" aria-label="Navigasi halaman rincian saldo">
-      {{ $rows->onEachSide(1)->links() }}
+    <div class="ledger-pagination">
+      {{ $rows->onEachSide(0)->links('vendor.pagination.serap', ['label' => 'Halaman rincian saldo']) }}
     </div>
   @endif
 </section>
