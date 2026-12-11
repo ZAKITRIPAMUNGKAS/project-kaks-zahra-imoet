@@ -44,6 +44,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/grup-anggaran', [BudgetGroupController::class, 'store'])->name('groups.store');
         Route::delete('/grup-anggaran/{group}', [BudgetGroupController::class, 'destroy'])->name('groups.destroy');
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');
+        Route::delete('/riwayat/{snapshot}', [DashboardController::class, 'destroySnapshot'])
+            ->whereNumber('snapshot')->name('history.destroy');
         Route::post('/pemetaan/{mapping}/aktifkan', [MappingController::class, 'activate'])->name('mapping.activate');
         Route::get('/akun', [UserController::class, 'index'])->name('users.index');
         Route::post('/akun', [UserController::class, 'store'])->name('users.store');

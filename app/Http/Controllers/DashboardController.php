@@ -2,13 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\BudgetGroup;
 use App\Models\CategoryState;
+use App\Models\ImportDraft;
 use App\Models\Snapshot;
 use App\Models\SnapshotRow;
 use App\Services\ExcelExporter;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -124,7 +131,16 @@ class DashboardController extends Controller
             }
         }
 
-        $rows = collect();
+        $rows = new LengthAwarePaginator(
+            [],
+            0,
+            10,
+            1,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ],
+        );
         $updatedCount = 0;
         if ($selectedSnapshot !== null) {
             if ($trend->count() > 1) {
@@ -135,7 +151,7 @@ class DashboardController extends Controller
             }
 
             $q = mb_strtolower($search);
-            $rows = $selectedSnapshot->rows->filter(function ($row) use ($q, $source) {
+            $filteredRows = $selectedSnapshot->rows->filter(function ($row) use ($q, $source) {
                 if ($row->is_subtotal || ($source !== '' && $row->source !== $source)) {
                     return false;
                 }
@@ -145,6 +161,19 @@ class DashboardController extends Controller
                     || str_contains(mb_strtolower((string) $row->efs_task_number), $q)
                     || str_contains(mb_strtolower($row->account_name), $q);
             })->values();
+
+            $perPage = 10;
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $rows = new LengthAwarePaginator(
+                $filteredRows->forPage($currentPage, $perPage)->values(),
+                $filteredRows->count(),
+                $perPage,
+                $currentPage,
+                [
+                    'path' => LengthAwarePaginator::resolveCurrentPath(),
+                    'query' => $request->query(),
+                ],
+            );
         }
 
         return view('dashboard.index', [
@@ -283,6 +312,47 @@ class DashboardController extends Controller
             'category' => $category,
             'snapshots' => $snapshots,
         ]);
+    }
+
+    public function destroySnapshot(Request $request, Snapshot $snapshot): RedirectResponse
+    {
+        $period = $snapshot->period;
+        $category = $snapshot->category;
+        $version = $snapshot->versionLabel();
+
+        try {
+            DB::transaction(function () use ($request, $snapshot, $period, $category, $version): void {
+                CategoryState::where('category', $category)->lockForUpdate()->first();
+                $snapshot = Snapshot::whereKey($snapshot->id)->lockForUpdate()->firstOrFail();
+                $activeSnapshotId = CategoryState::where('category', $category)->value('active_snapshot_id');
+
+                if ($snapshot->is_active || (int) $activeSnapshotId === $snapshot->id) {
+                    throw ValidationException::withMessages([
+                        'snapshot' => 'Versi aktif tidak dapat dihapus.',
+                    ]);
+                }
+
+                SnapshotRow::where('origin_snapshot_id', $snapshot->id)->update(['origin_snapshot_id' => null]);
+                Snapshot::where('basis_snapshot_id', $snapshot->id)->update(['basis_snapshot_id' => null]);
+                ImportDraft::where('basis_snapshot_id', $snapshot->id)->update(['basis_snapshot_id' => null]);
+                $snapshot->delete();
+
+                ActivityLog::record(
+                    $request->user(),
+                    'snapshot.delete',
+                    "Menghapus arsip saldo {$category} periode {$period} {$version}.",
+                    'Snapshot',
+                    $snapshot->id,
+                    $request->ip()
+                );
+            });
+        } catch (ModelNotFoundException) {
+            return redirect()->route('history', ['category' => $category])
+                ->withErrors(['snapshot' => 'Versi saldo tidak ditemukan.']);
+        }
+
+        return redirect()->route('history', ['category' => $category])
+            ->with('status', "Arsip saldo {$category} periode {$period} {$version} berhasil dihapus.");
     }
 
     public function export(Snapshot $snapshot, ExcelExporter $exporter): BinaryFileResponse
