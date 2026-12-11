@@ -52,6 +52,16 @@ class DashboardController extends Controller
                 ->where('category', $category)
                 ->first();
             $selectedSnapshot = $state?->activeSnapshot;
+
+            if ($selectedSnapshot === null && ! $request->has('category')) {
+                $fallbackState = CategoryState::with('activeSnapshot.rows', 'activeSnapshot.publisher', 'activeSnapshot.mappingVersion')
+                    ->whereNotNull('active_snapshot_id')
+                    ->first();
+                if ($fallbackState?->activeSnapshot !== null) {
+                    $selectedSnapshot = $fallbackState->activeSnapshot;
+                    $category = $selectedSnapshot->category;
+                }
+            }
         }
 
         $periods = Snapshot::where('category', $category)
@@ -69,6 +79,14 @@ class DashboardController extends Controller
             $totals = Snapshot::where('period', $displayPeriod)
                 ->where('is_active', true)->pluck('total_balance', 'category');
             $categoryTotals = $totals->all() + $categoryTotals;
+        }
+        if ($requestedPeriod === null) {
+            $activeStates = CategoryState::with('activeSnapshot')->get()->keyBy('category');
+            foreach (CategoryState::CATEGORIES as $catKey) {
+                if ($categoryTotals[$catKey] === null && $activeStates[$catKey]?->activeSnapshot !== null) {
+                    $categoryTotals[$catKey] = $activeStates[$catKey]->activeSnapshot->total_balance;
+                }
+            }
         }
         if ($selectedSnapshot !== null) {
             $versions = Snapshot::where('category', $category)
