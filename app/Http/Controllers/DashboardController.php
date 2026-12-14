@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -335,38 +334,61 @@ class DashboardController extends Controller
         $version = $snapshot->versionLabel();
 
         try {
-            DB::transaction(function () use ($request, $snapshot, $period, $category, $version): void {
-                CategoryState::where('category', $category)->lockForUpdate()->first();
+            [$wasActive, $replacement] = DB::transaction(function () use ($request, $snapshot, $period, $category, $version): array {
+                $state = CategoryState::where('category', $category)->lockForUpdate()->first();
                 $snapshot = Snapshot::whereKey($snapshot->id)->lockForUpdate()->firstOrFail();
-                $activeSnapshotId = CategoryState::where('category', $category)->value('active_snapshot_id');
-
-                if ($snapshot->is_active || (int) $activeSnapshotId === $snapshot->id) {
-                    throw ValidationException::withMessages([
-                        'snapshot' => 'Versi aktif tidak dapat dihapus.',
-                    ]);
-                }
+                $wasActive = $snapshot->is_active;
+                $wasShown = $state !== null && (int) $state->active_snapshot_id === $snapshot->id;
 
                 SnapshotRow::where('origin_snapshot_id', $snapshot->id)->update(['origin_snapshot_id' => null]);
                 Snapshot::where('basis_snapshot_id', $snapshot->id)->update(['basis_snapshot_id' => null]);
                 ImportDraft::where('basis_snapshot_id', $snapshot->id)->update(['basis_snapshot_id' => null]);
                 $snapshot->delete();
 
-                ActivityLog::record(
-                    $request->user(),
-                    'snapshot.delete',
-                    "Menghapus arsip saldo {$category} periode {$period} {$version}.",
-                    'Snapshot',
-                    $snapshot->id,
-                    $request->ip()
-                );
+                $replacement = null;
+                if ($wasActive) {
+                    $replacement = Snapshot::where('category', $category)
+                        ->where('period', $period)
+                        ->orderByDesc('version_number')
+                        ->first();
+                    $replacement?->update(['is_active' => true]);
+                }
+                if ($wasShown) {
+                    $state->update(['active_snapshot_id' => ($replacement ?? $this->latestActiveSnapshot($category))?->id]);
+                }
+
+                $description = $wasActive
+                    ? "Menghapus versi aktif saldo {$category} periode {$period} {$version}"
+                        .($replacement ? "; {$replacement->versionLabel()} diaktifkan kembali." : '; tidak ada versi pengganti.')
+                    : "Menghapus arsip saldo {$category} periode {$period} {$version}.";
+                ActivityLog::record($request->user(), 'snapshot.delete', $description, 'Snapshot', $snapshot->id, $request->ip());
+
+                return [$wasActive, $replacement];
             });
         } catch (ModelNotFoundException) {
             return redirect()->route('history', ['category' => $category])
                 ->withErrors(['snapshot' => 'Versi saldo tidak ditemukan.']);
         }
 
-        return redirect()->route('history', ['category' => $category])
-            ->with('status', "Arsip saldo {$category} periode {$period} {$version} berhasil dihapus.");
+        $status = match (true) {
+            ! $wasActive => "Arsip saldo {$category} periode {$period} {$version} berhasil dihapus.",
+            $replacement !== null => "Versi aktif {$category} periode {$period} {$version} dihapus. Versi {$replacement->versionLabel()} kini aktif.",
+            default => "Versi aktif {$category} periode {$period} {$version} dihapus. Tidak ada versi lain pada periode ini.",
+        };
+
+        return redirect()->route('history', ['category' => $category])->with('status', $status);
+    }
+
+    /**
+     * The newest active snapshot of a category, preferring dated periods over the initial rekap.
+     */
+    private function latestActiveSnapshot(string $category): ?Snapshot
+    {
+        return Snapshot::where('category', $category)
+            ->where('is_active', true)
+            ->orderByRaw("CASE WHEN period = 'initial' THEN 0 ELSE 1 END DESC")
+            ->orderByDesc('period')
+            ->first();
     }
 
     public function export(Snapshot $snapshot, ExcelExporter $exporter): BinaryFileResponse
