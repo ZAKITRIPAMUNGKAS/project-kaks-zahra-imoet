@@ -175,6 +175,38 @@
   });
 </script>
 @endauth
+<script>
+  // Label each cell with its column header so tables can collapse into cards on narrow screens.
+  for (const table of document.querySelectorAll('table.ledger-table:not(.keep-scroll)')) {
+    const labels = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    const rows = [...table.querySelectorAll('tbody tr')].map((row) => {
+      let column = 0;
+      return [...row.children].map((cell) => {
+        const entry = { cell, column, span: cell.colSpan || 1 };
+        column += entry.span;
+        return entry;
+      });
+    });
+    // Columns holding long text put their label above the value instead of beside it.
+    const longColumns = new Set();
+    for (const { cell, column, span } of rows.flat()) {
+      if (span === 1 && cell.textContent.replace(/\s+/g, ' ').trim().length > 32) {
+        longColumns.add(column);
+      }
+    }
+    for (const { cell, column, span } of rows.flat()) {
+      if (span > 1) {
+        cell.classList.add('is-full');
+        continue;
+      }
+      if (labels[column] && !cell.hasAttribute('data-label')) {
+        cell.dataset.label = labels[column];
+      }
+      cell.classList.toggle('is-long', longColumns.has(column));
+    }
+    table.classList.add('is-stackable');
+  }
+</script>
 <div class="serap-progress" id="serap-progress" aria-hidden="true"></div>
 <div class="serap-loader-pill" id="serap-loader" role="status" aria-live="polite" aria-hidden="true">
   <span class="serap-loader-spin" aria-hidden="true"></span>

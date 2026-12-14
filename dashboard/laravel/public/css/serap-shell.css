@@ -541,21 +541,64 @@ body.serap-shell .stepper li[aria-current="step"] .step-index { background: var(
   body.serap-shell .serap-recon-list dd { text-align: start; }
 }
 
-@container saldo-ledger (width < 40rem) {
-  body.serap-shell #balance-table .ledger-table { min-width: 0; table-layout: fixed; }
-  body.serap-shell #balance-table :is(th, td) { padding-inline: .5rem; }
-  body.serap-shell #balance-table th:nth-child(1) { width: 4.5rem; }
-  body.serap-shell #balance-table th:nth-child(3) { width: min(46%, 9rem); }
-  body.serap-shell #balance-table .saldo-table th:nth-child(3) { width: auto; }
-  body.serap-shell #balance-table .saldo-table .col-task { width: 5.5rem; }
-  body.serap-shell #balance-table .saldo-table .col-sl { width: 7.5rem; }
-  body.serap-shell #balance-table .saldo-table .col-go { width: 0; }
-  body.serap-shell #balance-table .account-name { white-space: normal; }
-  body.serap-shell #balance-table :is(th, td):nth-child(4) { display: none; }
-  body.serap-shell #balance-table td { overflow-wrap: anywhere; }
-  body.serap-shell #balance-table td.amount { font-size: var(--fs-sm); white-space: normal; }
-  body.serap-shell #balance-table .account-code .muted,
-  body.serap-shell #balance-table .provenance-inline { display: block; font-size: var(--fs-xs); }
+/* Mobile: tables collapse into cards (cells are labelled by the layout script). */
+body.serap-shell .pagination-status { display: none; }
+@media (max-width: 40rem) {
+  body.serap-shell .table-scroller:has(> .ledger-table.is-stackable) { overflow: visible; border: 0; border-radius: 0; background: none; }
+  body.serap-shell .ledger-table.is-stackable { display: block; min-width: 0 !important; width: 100% !important; table-layout: auto; }
+  body.serap-shell .ledger-table.is-stackable thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  body.serap-shell .ledger-table.is-stackable tbody { display: grid; gap: .625rem; }
+  body.serap-shell .ledger-table.is-stackable tbody tr {
+    display: block; position: relative; padding: .625rem .875rem;
+    border: 1px solid var(--serap-line); border-radius: .75rem; background: var(--card, #fff);
+  }
+  body.serap-shell .ledger-table.is-stackable tbody tr:hover { background: var(--card, #fff); }
+  body.serap-shell .ledger-table.is-stackable tbody td {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: .25rem .4rem;
+    padding: .3rem 0 !important; border: 0 !important;
+    font-size: var(--fs-sm); text-align: right !important; white-space: normal; overflow-wrap: anywhere;
+  }
+  body.serap-shell .ledger-table.is-stackable tbody td + td { border-top: 1px dashed var(--serap-line) !important; }
+  body.serap-shell .ledger-table.is-stackable tbody td::before {
+    content: attr(data-label); flex: 0 0 auto; max-width: 42%; margin-right: auto; padding-right: .75rem;
+    color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; text-align: left;
+  }
+  body.serap-shell .ledger-table.is-stackable tbody td.is-long { display: block; text-align: left !important; }
+  body.serap-shell .ledger-table.is-stackable tbody td.is-long::before { display: block; max-width: none; margin-bottom: .15rem; padding-right: 0; }
+  body.serap-shell .ledger-table.is-stackable tbody td .button.quiet { min-height: 0; padding: .25rem 0; }
+  body.serap-shell .ledger-table.is-stackable tbody td:has(.button, form) { align-items: center; }
+  body.serap-shell .ledger-table.is-stackable tbody td:not([data-label])::before,
+  body.serap-shell .ledger-table.is-stackable tbody td.is-full::before { content: none; }
+  body.serap-shell .ledger-table.is-stackable tbody td.is-full { display: block; text-align: center !important; }
+  body.serap-shell .ledger-table.is-stackable tbody td > :is(form, .history-actions, .row-actions) { justify-content: flex-end; }
+
+  /* Rincian saldo: task + SL on top, full account name below, chevron on the right. */
+  body.serap-shell #balance-table .saldo-table.is-stackable tbody tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "task sl go" "name name go"; align-items: center; gap: .375rem .625rem;
+  }
+  body.serap-shell #balance-table .saldo-table.is-stackable tbody td {
+    display: block; padding: 0 !important; border: 0 !important; text-align: left !important;
+  }
+  body.serap-shell #balance-table .saldo-table.is-stackable tbody td::before { content: none; }
+  body.serap-shell #balance-table .saldo-table.is-stackable td:nth-child(1) { grid-area: task; }
+  body.serap-shell #balance-table .saldo-table.is-stackable td:nth-child(2) { grid-area: sl; font-size: var(--fs-xs); }
+  body.serap-shell #balance-table .saldo-table.is-stackable td.account-name { grid-area: name; font-size: var(--fs-md); line-height: 1.35; }
+  body.serap-shell #balance-table .saldo-table.is-stackable td.row-go { grid-area: go; padding: 0 !important; }
+  body.serap-shell #balance-table .saldo-table.is-stackable td.is-full { grid-column: 1 / -1; text-align: center !important; }
+  body.serap-shell #balance-table .saldo-table.is-stackable tbody tr:has(a:focus-visible) { outline-offset: 2px; }
+
+  /* Compact pagination: arrows + "Hal. x dari y". */
+  body.serap-shell .pagination-controls { flex-wrap: nowrap; gap: .5rem; }
+  body.serap-shell .pagination-controls :is(.pagination-number, .pagination-ellipsis) { display: none; }
+  body.serap-shell .pagination-status { display: inline-block; min-width: 7.5rem; color: var(--serap-ink); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: center; }
+  body.serap-shell :is(.ledger-pagination, .ledger-footer) { justify-content: center; }
+  body.serap-shell #data-saldo .ledger-footer { flex-direction: column; }
+
+  body.serap-shell .page-actions > .pill { align-self: flex-start; }
+}
 }
 
 @media (width > 52rem) and (max-height: 38rem) {

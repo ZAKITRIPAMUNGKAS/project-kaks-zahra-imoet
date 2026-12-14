@@ -12,6 +12,8 @@
         </a>
       @endif
 
+      <span class="pagination-status" aria-hidden="true">Hal. {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</span>
+
       @foreach ($elements as $element)
         @if (is_string($element))
           <span class="pagination-ellipsis" aria-hidden="true">{{ $element }}</span>
