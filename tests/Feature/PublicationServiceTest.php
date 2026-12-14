@@ -143,6 +143,30 @@ class PublicationServiceTest extends TestCase
         $this->assertTrue($draft->canPublish(), implode("\n", $draft->blocking_errors));
     }
 
+    public function test_remapped_efs_task_is_not_carried_forward_under_its_old_code(): void
+    {
+        $shifted = $this->service->proposeMapping($this->admin, 'BK', [
+            ['efs_task_number' => '01.001', 'rekap_code' => '3709367291', 'account_name' => 'Total lama'],
+            ['efs_task_number' => '01.002', 'rekap_code' => '5060030001', 'account_name' => 'Beban Kertas'],
+        ]);
+        $this->service->activateMapping($this->admin, $shifted);
+        $efs = $this->efsText([['01.001', 'Beban Kertas', '100.00'], ['01.002', 'Beban Formulir', '200.00']]);
+        $first = $this->service->stageEfs($this->admin, 'BK', '2026-12', '2026-12-09', $efs, 'efs-lama.tsv');
+        $this->service->publish($this->admin, $first, true);
+
+        $fixed = $this->service->proposeMapping($this->admin, 'BK', [
+            ['efs_task_number' => '01.001', 'rekap_code' => '5060030001', 'account_name' => 'Beban Kertas'],
+            ['efs_task_number' => '01.002', 'rekap_code' => '5060030002', 'account_name' => 'Beban Formulir'],
+        ]);
+        $this->service->activateMapping($this->admin, $fixed);
+        $second = $this->service->stageEfs($this->admin, 'BK', '2026-12', '2026-12-14', $efs, 'efs-baru.tsv');
+        $snapshot = $this->service->publish($this->admin, $second, true);
+
+        $this->assertSame('300.00', number_format((float) $snapshot->total_balance, 2, '.', ''));
+        $this->assertNull($snapshot->rows->firstWhere('rekap_code', '3709367291'));
+        $this->assertSame(['5060030001', '5060030002'], $snapshot->rows->pluck('rekap_code')->sort()->values()->all());
+    }
+
     /**
      * @param  list<array{0: string, 1: string, 2: string}>  $rows
      */

@@ -70,6 +70,9 @@ class SerapWorkflowTest extends TestCase
             ->assertDontSee('Akun berubah per periode')
             ->assertDontSee('Akun terbit')
             ->assertSee('Rekonsiliasi saldo')
+            ->assertSee('Alokasi')
+            ->assertSee('Terpakai')
+            ->assertDontSee('Saldo induk')
             ->assertSee('Rincian saldo')
             ->assertViewHas('versions', fn ($versions) => $versions->modelKeys() === [$new->id, $old->id])
             ->assertViewHas('categoryChanges', fn ($changes) => $changes['BL'] === '23.4' && $changes['BT'] === null)
@@ -78,6 +81,9 @@ class SerapWorkflowTest extends TestCase
         $this->get(route('dashboard', ['snapshot' => $previous->id]))
             ->assertOk()
             ->assertSee('Rekonsiliasi saldo')
+            ->assertSee('Alokasi')
+            ->assertSee('Terpakai')
+            ->assertDontSee('Saldo induk')
             ->assertDontSee('id="serap-insight-title"', false);
 
         $this->get(route('dashboard', ['category' => 'BT', 'period' => '2026-11']))

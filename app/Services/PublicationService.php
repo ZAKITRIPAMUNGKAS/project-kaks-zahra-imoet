@@ -307,6 +307,7 @@ class PublicationService
 
         $previewRows = [];
         $usedRekap = [];
+        $tasksInFile = array_flip(array_column($parsed['rows'], 'task_number'));
 
         if ($basis !== null) {
             $basis->loadMissing('rows');
@@ -315,6 +316,12 @@ class PublicationService
                     continue;
                 }
                 $code = $basisRow->rekap_code;
+                if (! isset($efsMappedByRekap[$code])
+                    && $basisRow->efs_task_number !== null
+                    && isset($tasksInFile[$basisRow->efs_task_number])) {
+                    // The task's balance is already in this file under its current code; carrying it would count it twice.
+                    continue;
+                }
                 if (isset($efsMappedByRekap[$code])) {
                     $previewRows[] = $efsMappedByRekap[$code];
                     $usedRekap[$code] = true;
@@ -428,7 +435,7 @@ class PublicationService
                 $hasDiff = (bool) ($freshDraft->reconciliation['has_hierarchy_difference'] ?? false);
                 if ($hasDiff && ! $acknowledgeDifferences) {
                     throw ValidationException::withMessages([
-                        'acknowledge' => 'Terdapat selisih antara saldo induk dan jumlah rincian. Centang pengakuan selisih sebelum menerbitkan.',
+                        'acknowledge' => 'Terdapat selisih antara alokasi dan jumlah saldo rincian. Centang pengakuan selisih sebelum menerbitkan.',
                     ]);
                 }
             } elseif ($this->hasPublishedRekap($freshDraft->category, $freshDraft->file_hash, $freshDraft->source_config)) {
