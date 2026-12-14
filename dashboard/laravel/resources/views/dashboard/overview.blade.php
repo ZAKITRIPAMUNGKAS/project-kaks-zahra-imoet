@@ -189,8 +189,8 @@
       </header>
       <dl class="serap-recon-list">
         <div><dt>Rincian terbit</dt><dd class="numeric">{{ $money($snapshot->total_balance) }}</dd></div>
-        <div><dt>Saldo induk EFS</dt><dd class="numeric">{{ $money($snapshot->parent_total) }}</dd></div>
-        <div><dt>Selisih</dt><dd @class(['numeric', 'serap-recon-difference' => bccomp($snapshot->difference_amount ?? '0', '0', 2) !== 0])>{{ $money($snapshot->difference_amount) }}</dd></div>
+        <div><dt>Alokasi</dt><dd class="numeric">{{ $money($snapshot->parent_total) }}</dd></div>
+        <div><dt>Terpakai</dt><dd class="numeric">{{ $money($snapshot->parent_total === null ? null : bcsub((string) $snapshot->parent_total, (string) $snapshot->total_balance, 2)) }}</dd></div>
       </dl>
     </section>
 

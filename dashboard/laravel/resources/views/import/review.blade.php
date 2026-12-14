@@ -68,8 +68,8 @@
     <div class="notice warning" style="margin-top: 1rem;">
       <x-icon name="triangle-alert" />
       <div>
-        <strong>Saldo induk dan rincian tidak sama.</strong>
-        <p>Saldo terbit memakai jumlah rincian. Nilai induk tetap tercatat sebagai pembanding dan tidak ikut dijumlahkan.</p>
+        <strong>Alokasi dan saldo rincian tidak sama.</strong>
+        <p>Saldo terbit memakai jumlah rincian. Nilai alokasi tetap tercatat sebagai pembanding dan tidak ikut dijumlahkan.</p>
       </div>
     </div>
   @endif
