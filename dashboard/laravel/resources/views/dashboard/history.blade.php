@@ -60,8 +60,13 @@
               <a class="button secondary" href="{{ route('export', $snap) }}">
                 <x-icon name="download" />Ekspor
               </a>
-              @if(auth()->user()->isAdmin() && !$snap->is_active)
-                <form method="POST" action="{{ route('history.destroy', $snap) }}" onsubmit="return confirm('Hapus arsip versi ini secara permanen? Data yang dihapus tidak dapat dipulihkan.')">
+              @if(auth()->user()->isAdmin())
+                @php
+                  $deleteWarning = $snap->is_active
+                    ? 'Versi '.$snap->versionLabel().' sedang aktif. Jika dihapus, versi sebelumnya pada periode '.$snap->period.' akan diaktifkan kembali (jika ada). Hapus secara permanen? Data yang dihapus tidak dapat dipulihkan.'
+                    : 'Hapus arsip versi ini secara permanen? Data yang dihapus tidak dapat dipulihkan.';
+                @endphp
+                <form method="POST" action="{{ route('history.destroy', $snap) }}" onsubmit="return confirm(@js($deleteWarning))">
                   @csrf
                   @method('DELETE')
                   <button class="button history-delete" type="submit">Hapus</button>
