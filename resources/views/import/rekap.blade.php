@@ -50,7 +50,7 @@
   </form>
 
   <div class="table-scroller" tabindex="0" style="max-height: 360px; overflow: auto; margin-bottom: 1.5rem;">
-    <table class="ledger-table">
+    <table class="ledger-table keep-scroll">
       <thead>
         <tr>
           <th scope="col">Baris</th>
