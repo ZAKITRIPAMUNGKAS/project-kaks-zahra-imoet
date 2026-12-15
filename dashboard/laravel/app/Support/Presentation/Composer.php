@@ -243,7 +243,6 @@ final class Composer
 
         $axisFrom = $single ? $this->from->copy()->min($report->firstDate) : $report->firstDate;
         $axisTo = $single ? $this->to->copy()->max($report->lastDate) : $report->lastDate;
-        $days = max(1, (int) $axisFrom->diffInDays($axisTo));
 
         $scaledPoints = array_map(static fn (array $p): array => [
             'at' => $p['at'],
@@ -253,7 +252,6 @@ final class Composer
 
         $this->deck->lineChart($scaledPoints, ['x' => $chartX + 0.18, 'y' => 2.56, 'w' => $chartW - 0.36, 'h' => 3.74], [
             'color' => $accent, 'weight' => 3.5, 'min' => $min, 'max' => $max, 'step' => $step,
-            'numberFormat' => $format, 'dateFormat' => 'd mmm', 'unit' => $days > 60 ? 14 : 7,
             'emphasisLast' => true,
             ...($single ? ['from' => $axisFrom, 'to' => $axisTo] : []),
         ]);

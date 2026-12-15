@@ -338,7 +338,7 @@ final class Deck
      *
      * @param  list<array{at: Carbon, value: float, label: string}>  $points
      * @param  array{x: float, y: float, w: float, h: float}  $box
-     * @param  array{color?: string, weight?: float, min: float, max: float, step: float, unit?: int, emphasisLast?: bool, smooth?: bool, from?: Carbon, to?: Carbon}  $options
+     * @param  array{color?: string, weight?: float, min: float, max: float, step: float, emphasisLast?: bool, smooth?: bool, from?: Carbon, to?: Carbon}  $options
      */
     public function lineChart(array $points, array $box, array $options): self
     {
@@ -380,7 +380,15 @@ final class Deck
             $this->text($box['x'], $yy - 0.08, $labelW, 0.16, $format($v), $axis + ['align' => 'r']);
         }
 
-        $unit = max(1, (int) ($options['unit'] ?? 7));
+        // Tick spacing follows the span so short ranges still get several dated
+        // ticks (a fixed 7-day unit left a 6-day range with a single label).
+        $unit = 30;
+        foreach ([1, 2, 3, 7, 14, 30] as $candidate) {
+            if ($span / $candidate <= 8) {
+                $unit = $candidate;
+                break;
+            }
+        }
         for ($day = 0; $day <= $span; $day += $unit) {
             $xx = $px + $pw * $day / $span;
             $this->text($xx - 0.40, $py + $ph + 0.10, 0.80, 0.16, Money::shortDate($from->copy()->addDays($day)), $axis + ['align' => 'ctr']);
