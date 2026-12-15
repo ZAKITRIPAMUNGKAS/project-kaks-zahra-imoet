@@ -292,7 +292,7 @@ final class Geometry
      * @param  list<array{0: float, 1: float}>  $points
      * @return list<array{0: string, 1: list<float>}>
      */
-    private static function spline(array $points): array
+    public static function spline(array $points): array
     {
         $n = count($points);
         if ($n < 2) {

@@ -22,6 +22,9 @@ final class Deck
 
     private const BLANK_LAYOUT = 'slideLayout7.xml';
 
+    /** Longest edge of embedded photos; larger sources are downsampled. */
+    private const MAX_IMAGE_PX = 2000;
+
     private const IMAGE_TYPES = [
         'png' => 'image/png',
         'jpg' => 'image/jpeg',
@@ -60,7 +63,9 @@ final class Deck
     {
         $this->flush();
         $this->background = $background;
-        $this->shapeId = 2;
+        // Shape ids stay unique across the whole deck instead of restarting per slide.
+        // iOS Quick Look caches drawn shapes by id, so a repeated id made it paint a
+        // shape from an earlier slide (e.g. the trend hero card) over a later one.
 
         return $this;
     }
@@ -69,7 +74,7 @@ final class Deck
      * A shape drawn from explicit vector geometry (see Geometry).
      *
      * @param  list<array{0: string, 1: list<float>}>  $ops
-     * @param  array{line?: ?string, lineWidth?: float, fill?: ?string, shadow?: bool}  $options
+     * @param  array{line?: ?string, lineWidth?: float, fill?: ?string, alpha?: float, shadow?: bool}  $options
      */
     public function shape(float $x, float $y, float $w, float $h, array $ops, array $options = []): self
     {
@@ -80,7 +85,7 @@ final class Deck
         $this->shapes[] = '<p:sp>'.$this->nvSpPr('Shape')
             .'<p:spPr>'.$this->xfrm($x, $y, $w, $h)
             .$this->pathGeometry($ops, $w, $h)
-            .$this->fill($options['fill'] ?? null)
+            .$this->fill($options['fill'] ?? null, $options['alpha'] ?? null)
             .$this->line($options['line'] ?? null, $options['lineWidth'] ?? 1.0)
             .'</p:spPr></p:sp>';
 
@@ -93,12 +98,31 @@ final class Deck
     public function rect(float $x, float $y, float $w, float $h, ?string $fill, array $options = []): self
     {
         $radius = $options['radius'] ?? 0.0;
+        if (is_array($radius)) {
+            return $this->shape($x, $y, $w, $h, Geometry::rect($w, $h, $radius), [
+                'fill' => $fill,
+                'line' => $options['line'] ?? null,
+                'lineWidth' => $options['lineWidth'] ?? 1.0,
+            ]);
+        }
 
-        return $this->shape($x, $y, $w, $h, Geometry::rect($w, $h, $radius), [
-            'fill' => $fill,
-            'line' => $options['line'] ?? null,
-            'lineWidth' => $options['lineWidth'] ?? 1.0,
-        ]);
+        if ($radius <= 0.0) {
+            $geom = '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+        } elseif ($radius >= min($w, $h) / 2 - 1e-4 && abs($w - $h) < 1e-4) {
+            $geom = '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>';
+        } else {
+            $adj = (int) round(min(50000, $radius / max(min($w, $h), 1e-6) * 100000));
+            $geom = '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val '.$adj.'"/></a:avLst></a:prstGeom>';
+        }
+
+        $this->shapes[] = '<p:sp>'.$this->nvSpPr('Shape')
+            .'<p:spPr>'.$this->xfrm($x, $y, $w, $h)
+            .$geom
+            .$this->fill($fill)
+            .$this->line($options['line'] ?? null, $options['lineWidth'] ?? 1.0)
+            .'</p:spPr></p:sp>';
+
+        return $this;
     }
 
     /**
@@ -137,11 +161,15 @@ final class Deck
             return $this;
         }
 
-        $raw = (string) file_get_contents($path);
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         if (! isset(self::IMAGE_TYPES[$ext])) {
             throw new \RuntimeException('Format gambar presentasi tidak didukung: '.$ext);
         }
+
+        // Crop on the server instead of through <a:srcRect>: iOS Quick Look and
+        // Keynote mis-place cropped pictures with a rounded preset geometry and
+        // paint a dark placeholder box over the slide text.
+        [$raw, $ext] = $this->fitted($path, $ext, $w / max($h, 1e-6), $options['focusX'] ?? 0.5, $options['focusY'] ?? 0.5);
 
         $key = md5($raw);
         if (! isset($this->media[$key])) {
@@ -152,19 +180,22 @@ final class Deck
             $this->currentMedia[] = $key;
         }
 
-        [$cl, $ct, $cr, $cb] = $this->crop($path, $w / max($h, 1e-6), $options['focusX'] ?? 0.5, $options['focusY'] ?? 0.5);
-        $alpha = isset($options['opacity']) ? '<a:alpha val="'.(int) round($options['opacity'] * 100000).'"/>' : '';
-        $gray = ! empty($options['grayscale']) ? '<a:grayscl/>' : '';
+        $effects = '<a:alphaModFix amt="'.(int) round(max(0.0, min(1.0, $options['opacity'] ?? 1.0)) * 100000).'"/>'
+            .(! empty($options['grayscale']) ? '<a:grayscl/>' : '');
 
-        $geom = isset($options['geometry'])
-            ? $this->pathGeometry($options['geometry'], $w, $h)
-            : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+        // Preset roundRect renders in every viewer (PowerPoint, Keynote, iOS preview);
+        // custom geometry on pictures is ignored by some, leaving square corners.
+        $geom = isset($options['radius']) && $options['radius'] > 0
+            ? '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val '
+                .(int) round(min(50000, $options['radius'] / max(min($w, $h), 1e-6) * 100000)).'"/></a:avLst></a:prstGeom>'
+            : (isset($options['geometry'])
+                ? $this->pathGeometry($options['geometry'], $w, $h)
+                : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>');
 
         $id = $this->shapeId++;
         $this->shapes[] = '<p:pic><p:nvPicPr><p:cNvPr id="'.$id.'" name="Picture '.$id.'" descr="Foto BNI"/>'
             .'<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
-            .'<p:blipFill><a:blip r:embed="'.$relId.'">'.($alpha.$gray === '' ? '<a:alphaModFix amt="100000"/>' : '').'</a:blip>'
-            .'<a:srcRect l="'.(int) round($cl * 100000).'" t="'.(int) round($ct * 100000).'" r="'.(int) round($cr * 100000).'" b="'.(int) round($cb * 100000).'"/>'
+            .'<p:blipFill><a:blip r:embed="'.$relId.'">'.$effects.'</a:blip>'
             .'<a:stretch><a:fillRect/></a:stretch></p:blipFill>'
             .'<p:spPr>'.$this->xfrm($x, $y, $w, $h).$geom.'<a:ln><a:noFill/></a:ln></p:spPr></p:pic>';
 
@@ -222,11 +253,8 @@ final class Deck
             }
         }
 
-        $endpointLabels = '';
-        foreach ($lastIndex === 0 ? [0 => 't'] : [0 => 'b', $lastIndex => 't'] as $index => $position) {
-            $endpointLabels .= '<c:dLbl><c:idx val="'.$index.'"/><c:dLblPos val="'.$position.'"/>'
-                .'<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/></c:dLbl>';
-        }
+        $endpointLabels = '<c:dLbl><c:idx val="'.$lastIndex.'"/><c:dLblPos val="t"/>'
+            .'<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/></c:dLbl>';
         $firstDay = $serial($points[0]['at']);
         $lastDay = $serial($points[$lastIndex]['at']);
         if ($hasSpan) {
@@ -245,7 +273,7 @@ final class Deck
             .'<c:xMode val="edge"/><c:yMode val="edge"/><c:wMode val="factor"/><c:hMode val="factor"/>'
             .'<c:x val="0.10"/><c:y val="0.10"/><c:w val="0.81"/><c:h val="0.75"/>'
             .'</c:manualLayout></c:layout>'
-            .'<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>'
+            .'<c:scatterChart><c:scatterStyle val="smoothMarker"/><c:varyColors val="0"/>'
             .'<c:ser><c:idx val="0"/><c:order val="0"/>'
             .'<c:tx><c:strRef><c:f>Sheet1!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Saldo</c:v></c:pt></c:strCache></c:strRef></c:tx>'
             .'<c:spPr><a:ln w="'.(int) round(($options['weight'] ?? 2.75) * 12700).'" cap="rnd">'
@@ -258,7 +286,7 @@ final class Deck
             .$this->axisText().'<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/></c:dLbls>'
             .'<c:xVal><c:numRef><c:f>Sheet1!$A$2:$A$'.(count($points) + 1).'</c:f><c:numCache><c:formatCode>0</c:formatCode><c:ptCount val="'.count($points).'"/>'.$xXml.'</c:numCache></c:numRef></c:xVal>'
             .'<c:yVal><c:numRef><c:f>Sheet1!$B$2:$B$'.(count($points) + 1).'</c:f><c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="'.count($points).'"/>'.$yXml.'</c:numCache></c:numRef></c:yVal>'
-            .'<c:smooth val="0"/></c:ser>'
+            .'<c:smooth val="'.(($options['smooth'] ?? true) && count($points) > 2 ? '1' : '0').'"/></c:ser>'
             .'<c:axId val="'.$chartId.'1"/><c:axId val="'.$chartId.'2"/></c:scatterChart>'
             .'<c:valAx><c:axId val="'.$chartId.'2"/>'.$scaling.'<c:delete val="0"/><c:axPos val="l"/>'
             .'<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="'.Palette::BORDER.'"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>'
@@ -301,11 +329,101 @@ final class Deck
     }
 
     /**
+     * Trend line drawn from plain shapes (gridlines, axis labels, one open path,
+     * point markers) instead of a native chart part.
+     *
+     * Apple Quick Look mis-renders slides around native charts and paints shapes
+     * from the chart slide onto later slides; plain shapes render the same in
+     * every viewer and stay editable. The horizontal axis is a real date scale.
+     *
+     * @param  list<array{at: Carbon, value: float, label: string}>  $points
+     * @param  array{x: float, y: float, w: float, h: float}  $box
+     * @param  array{color?: string, weight?: float, min: float, max: float, step: float, emphasisLast?: bool, smooth?: bool, from?: Carbon, to?: Carbon}  $options
+     */
+    public function lineChart(array $points, array $box, array $options): self
+    {
+        $points = array_values($points);
+        if ($points === []) {
+            return $this;
+        }
+
+        $color = $options['color'] ?? Palette::TEAL;
+        $min = (float) $options['min'];
+        $max = (float) $options['max'];
+        $step = max((float) $options['step'], 1e-9);
+        $range = max($max - $min, 1e-9);
+        $decimals = $step < 1 ? 1 : 0;
+        $format = static fn (float $v): string => number_format($v, $decimals, ',', '.');
+
+        $from = $points[0]['at']->copy()->startOfDay();
+        $to = $points[count($points) - 1]['at']->copy()->startOfDay();
+        if (isset($options['from'])) {
+            $from = $from->min($options['from']->copy()->startOfDay());
+        }
+        if (isset($options['to'])) {
+            $to = $to->max($options['to']->copy()->startOfDay());
+        }
+        $span = max(1, (int) $from->diffInDays($to));
+
+        $labelW = 0.55;
+        $px = $box['x'] + $labelW + 0.08;
+        $pw = $box['w'] - $labelW - 0.08 - 0.20;
+        $py = $box['y'] + 0.25;
+        $ph = $box['h'] - 0.25 - 0.40;
+        $xAt = static fn (Carbon $d): float => $px + $pw * ((int) $from->diffInDays($d->copy()->startOfDay())) / $span;
+        $yAt = static fn (float $v): float => $py + $ph * (1 - ($v - $min) / $range);
+        $axis = Type::style(8.0, Palette::MUTED, false, ['wrap' => false]);
+
+        for ($i = 0, $v = $min; $v <= $max + $step * 1e-6 && $i < 40; $i++, $v = $min + $i * $step) {
+            $yy = $yAt($v);
+            $this->rect($px, $yy - 0.004, $pw, 0.008, $i === 0 ? Palette::SOFT_TEAL : Palette::BORDER);
+            $this->text($box['x'], $yy - 0.08, $labelW, 0.16, $format($v), $axis + ['align' => 'r']);
+        }
+
+        // Tick spacing follows the span so short ranges still get several dated
+        // ticks (a fixed 7-day unit left a 6-day range with a single label).
+        $unit = 30;
+        foreach ([1, 2, 3, 7, 14, 30] as $candidate) {
+            if ($span / $candidate <= 8) {
+                $unit = $candidate;
+                break;
+            }
+        }
+        for ($day = 0; $day <= $span; $day += $unit) {
+            $xx = $px + $pw * $day / $span;
+            $this->text($xx - 0.40, $py + $ph + 0.10, 0.80, 0.16, Money::shortDate($from->copy()->addDays($day)), $axis + ['align' => 'ctr']);
+        }
+
+        $coords = array_map(static fn (array $p): array => [$xAt($p['at']) - $px, $yAt((float) $p['value']) - $py], $points);
+        if (count($coords) > 1) {
+            $ops = ($options['smooth'] ?? true) && count($coords) > 2
+                ? Geometry::spline($coords)
+                : [['m', $coords[0]], ...array_map(static fn (array $c): array => ['l', $c], array_slice($coords, 1))];
+            $this->shape($px, $py, $pw, $ph, $ops, ['line' => $color, 'lineWidth' => $options['weight'] ?? 2.75]);
+        }
+
+        $last = count($points) - 1;
+        foreach ($points as $i => $point) {
+            $emphasis = ! empty($options['emphasisLast']) && $i === $last;
+            $r = $emphasis ? 0.075 : 0.045;
+            $cx = $coords[$i][0] + $px;
+            $cy = $coords[$i][1] + $py;
+            $this->rect($cx - $r, $cy - $r, $r * 2, $r * 2, $color, ['radius' => $r, 'line' => Palette::WHITE, 'lineWidth' => $emphasis ? 1.5 : 1.0]);
+            if ($emphasis) {
+                $this->text($cx - 1.10, $cy - 0.32, 1.22, 0.18, $format((float) $point['value']),
+                    Type::style(9.0, Palette::INK, true, ['wrap' => false, 'align' => 'r']));
+            }
+        }
+
+        return $this;
+    }
+
+    /**
      * Minimal chart text style shared by every axis.
      */
     private function axisText(): string
     {
-        return '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1100" b="0">'
+        return '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1000" b="0">'
             .'<a:solidFill><a:srgbClr val="'.Palette::MUTED.'"/></a:solidFill>'
             .'<a:latin typeface="'.Type::FAMILY.'"/></a:defRPr></a:pPr></a:p></c:txPr>';
     }
@@ -478,8 +596,9 @@ final class Deck
 
         $body = '';
         $header = $style['headerColor'] ?? null;
+        $hasHeader = $header !== null || ! empty($style['header']);
         foreach ($rows as $r => $cells) {
-            $isHeader = $header !== null && $r === 0;
+            $isHeader = $hasHeader && $r === 0;
             $fill = $isHeader ? $header : ($style['fills'][$r] ?? null);
             $body .= '<a:tr h="'.$this->emu($sizes[$r] ?? $rowHeight).'">';
             foreach ($cells as $c => $value) {
@@ -490,7 +609,7 @@ final class Deck
                 $bold = $isHeader || ! empty($style['bold'][$r][$c]);
                 $fit = ! empty($style['fit']);
                 if ($fit) {
-                    $cellSize = Measure::fit($value, $columnWidths[$c] - 0.16, $cellSize, 0.0, $bold);
+                    $cellSize = Measure::fit($value, $columnWidths[$c] - 0.16, $cellSize, 0.85, $bold);
                 }
                 $run = $this->run((string) $value, [
                     'size' => $cellSize,
@@ -524,7 +643,7 @@ final class Deck
             .'<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>'
             .'<p:xfrm><a:off x="'.$this->emu($x).'" y="'.$this->emu($y).'"/><a:ext cx="'.$this->emu(array_sum($columnWidths)).'" cy="'.$this->emu($height).'"/></p:xfrm>'
             .'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">'
-            .'<a:tbl><a:tblPr firstRow="'.($header !== null ? 1 : 0).'" bandRow="0"/>'
+            .'<a:tbl><a:tblPr firstRow="'.($hasHeader ? 1 : 0).'" bandRow="0"/>'
             .'<a:tblGrid>'.$grid.'</a:tblGrid>'.$body.'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
 
         return $this;
@@ -578,22 +697,10 @@ final class Deck
             $overrides .= '<Override PartName="/ppt/slides/slide'.$n.'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
         }
 
-        $fontFaces = '';
-        foreach (['Regular', 'Bold'] as $face) {
-            $font = 'PlusJakartaSans-'.$face.'.fntdata';
-            $relative = 'fonts/'.$font;
-            $asset = dirname($this->templatePath).'/'.$relative;
-            $fontId = 'rIdReportFont'.$face;
-            if (! is_file($asset) || ! $zip->addFile($asset, 'ppt/'.$relative)) {
-                throw new \RuntimeException('Font presentasi tidak dapat disisipkan: '.$font);
-            }
-            $fontFaces .= '<p:'.strtolower($face).' r:id="'.$fontId.'"/>';
-            $relationships .= '<Relationship Id="'.$fontId.'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="'.$relative.'"/>';
-        }
-        $fontList = '<p:embeddedFontLst><p:embeddedFont><p:font typeface="'.Type::FAMILY.'"/>'.$fontFaces.'</p:embeddedFont></p:embeddedFontLst>';
+        // No embedded fonts: the deck uses Arial, which every viewer ships. The old
+        // embed carried Plus Jakarta Sans under the name "Arial", so viewers that
+        // honour embedded fonts rendered different glyph widths than the layout used.
         $this->patch($zip, 'ppt/presentation.xml', [
-            'saveSubsetFonts="1"' => 'embedTrueTypeFonts="1" saveSubsetFonts="0"',
-            '<p:defaultTextStyle>' => $fontList.'<p:defaultTextStyle>',
             '</p:sldMasterIdLst>' => '</p:sldMasterIdLst><p:sldIdLst>'.$ids.'</p:sldIdLst>',
         ]);
         $this->patch($zip, 'ppt/_rels/presentation.xml.rels', ['</Relationships>' => $relationships.'</Relationships>']);
@@ -605,7 +712,7 @@ final class Deck
         }
         $types = (string) $zip->getFromName('[Content_Types].xml');
         $typeDocument = simplexml_load_string($types);
-        $defaults = '<Default Extension="fntdata" ContentType="application/x-fontdata"/>';
+        $defaults = '';
         $existingExtensions = [];
         foreach ($typeDocument->Default as $default) {
             $existingExtensions[] = strtolower((string) $default['Extension']);
@@ -773,6 +880,53 @@ final class Deck
     }
 
     /**
+     * Image bytes already cropped to the box ratio (and capped in size), so the
+     * picture needs no <a:srcRect>. Images that already match are passed through.
+     *
+     * @return array{0: string, 1: string} bytes, extension
+     */
+    private function fitted(string $path, string $ext, float $boxRatio, float $focusX, float $focusY): array
+    {
+        $raw = (string) file_get_contents($path);
+        [$cl, $ct, $cr, $cb] = $this->crop($path, $boxRatio, $focusX, $focusY);
+        $size = @getimagesize($path);
+        $trivial = max($cl, $ct, $cr, $cb) < 0.002;
+        if ($size === false || ($trivial && $size[0] <= self::MAX_IMAGE_PX) || ! function_exists('imagecreatefromstring')) {
+            return [$raw, $ext];
+        }
+
+        $source = @imagecreatefromstring($raw);
+        if ($source === false) {
+            return [$raw, $ext];
+        }
+
+        [$iw, $ih] = $size;
+        $sx = (int) round($cl * $iw);
+        $sy = (int) round($ct * $ih);
+        $sw = max(1, (int) round((1 - $cl - $cr) * $iw));
+        $sh = max(1, (int) round((1 - $ct - $cb) * $ih));
+        $scale = min(1.0, self::MAX_IMAGE_PX / max($sw, $sh));
+        $dw = max(1, (int) round($sw * $scale));
+        $dh = max(1, (int) round($sh * $scale));
+
+        $target = imagecreatetruecolor($dw, $dh);
+        $png = $ext === 'png';
+        if ($png) {
+            imagealphablending($target, false);
+            imagesavealpha($target, true);
+        }
+        imagecopyresampled($target, $source, 0, 0, $sx, $sy, $dw, $dh, $sw, $sh);
+
+        ob_start();
+        $png ? imagepng($target, null, 6) : imagejpeg($target, null, 88);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($target);
+        imagedestroy($source);
+
+        return [$bytes, $png ? 'png' : 'jpg'];
+    }
+
+    /**
      * @return array{0: float, 1: float, 2: float, 3: float} crop fractions l,t,r,b
      */
     private function crop(string $path, float $boxRatio, float $focusX, float $focusY): array
@@ -901,9 +1055,14 @@ final class Deck
         return '<a:xfrm><a:off x="'.$this->emu($x).'" y="'.$this->emu($y).'"/><a:ext cx="'.$this->emu($w).'" cy="'.$this->emu($h).'"/></a:xfrm>';
     }
 
-    private function fill(?string $color): string
+    private function fill(?string $color, ?float $alpha = null): string
     {
-        return $color === null ? '<a:noFill/>' : '<a:solidFill><a:srgbClr val="'.$color.'"/></a:solidFill>';
+        if ($color === null) {
+            return '<a:noFill/>';
+        }
+        $tint = $alpha !== null && $alpha < 1.0 ? '<a:alpha val="'.(int) round(max(0.0, $alpha) * 100000).'"/>' : '';
+
+        return '<a:solidFill><a:srgbClr val="'.$color.'">'.$tint.'</a:srgbClr></a:solidFill>';
     }
 
     private function line(?string $color, float $width): string
