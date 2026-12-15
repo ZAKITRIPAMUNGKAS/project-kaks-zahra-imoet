@@ -6,6 +6,7 @@ use App\Http\Controllers\BudgetGroupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MappingController;
+use App\Http\Controllers\PresentationController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/saldo/{snapshot}/akun/{row}', [DashboardController::class, 'detail'])
         ->whereNumber(['snapshot', 'row'])->name('balances.detail');
     Route::get('/ekspor/{snapshot}', [DashboardController::class, 'export'])->name('export');
+    Route::get('/presentasi', [PresentationController::class, 'index'])->name('presentation');
+    Route::get('/presentasi/unduh', [PresentationController::class, 'download'])->name('presentation.download');
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/impor', [ImportController::class, 'showEfsForm'])->name('import.efs');

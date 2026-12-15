@@ -788,3 +788,13 @@ body.serap-shell .reveal-on-scroll.is-visible {
 @media (prefers-reduced-motion: reduce) {
   .serap-progress::before, .serap-loader-spin { animation: none !important; }
 }
+
+/* Ekspor presentasi */
+body.serap-shell .presentation-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+body.serap-shell .presentation-presets .button { border: 1px solid var(--serap-line); border-radius: 999px; padding: .35rem .85rem; font-size: 13px; }
+body.serap-shell .presentation-presets .button[aria-current] { background: var(--ice); border-color: var(--serap-teal-700); color: var(--serap-teal-800); }
+body.serap-shell .presentation-categories { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; border: 0; }
+body.serap-shell .presentation-categories legend { margin-bottom: .5rem; }
+body.serap-shell .presentation-categories label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 600; cursor: pointer; }
+body.serap-shell .presentation-categories input { width: 1.1rem; height: 1.1rem; accent-color: var(--serap-teal-700); }
+body.serap-shell .presentation-outline { margin: .75rem 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
