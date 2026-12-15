@@ -102,7 +102,10 @@
 <div class="serap-overview">
   <section class="serap-balances" aria-label="Saldo per kategori">
     @foreach($categoryTotals as $key => $amount)
-      @php $pill = $percent($categoryChanges[$key] ?? null); @endphp
+      @php
+        $pill = $percent($categoryChanges[$key] ?? null);
+        $coverage = $categoryCoverage->get($key);
+      @endphp
       <a class="serap-balance panel" href="{{ $categoryUrl($key) }}" @if($category === $key) aria-current="true" @endif>
         <span class="serap-balance-label">
           <img class="serap-balance-icon" src="{{ asset('images/figcraft/ikon-'.strtolower($key).'.png') }}" width="34" height="34" alt="">
@@ -117,7 +120,20 @@
               <span class="serap-delta serap-delta-{{ $pill['dir'] }}">{{ $pill['text'] }}</span>
               <span>vs. periode sebelumnya</span>
             @else
-              <span>Belum ada pembanding bulanan</span>
+              @php
+                $first = $coverage['first'];
+                $asOf = $coverage['asOf'];
+              @endphp
+              @if($asOf === null)
+                <span>{{ $periodLabel($coverage['period']) }}</span>
+              @elseif($first->isSameDay($asOf))
+                <span>Saldo per {{ $asOf->locale('id')->translatedFormat('j M Y') }}</span>
+              @else
+                @php
+                  $startFormat = $first->isSameMonth($asOf) ? 'j' : ($first->isSameYear($asOf) ? 'j M' : 'j M Y');
+                @endphp
+                <span>Data {{ $first->locale('id')->translatedFormat($startFormat) }}–{{ $asOf->locale('id')->translatedFormat('j M Y') }}</span>
+              @endif
             @endif
           </span>
         @endif

@@ -107,6 +107,22 @@ class BalancePerDateAndPresentationTest extends TestCase
         $zip->close();
     }
 
+    public function test_balance_card_shows_the_dates_covered_when_monthly_comparison_is_unavailable(): void
+    {
+        $first = $this->publish('2026-12', '2026-12-08', '100.00');
+        $this->publish('2026-12', '2026-12-15', '200.00');
+
+        $this->actingAs($this->admin)->get(route('dashboard', ['category' => 'BK']))
+            ->assertOk()
+            ->assertSee('Data 8–15 Des 2026')
+            ->assertDontSee('Belum ada pembanding bulanan');
+
+        $this->actingAs($this->admin)->get(route('dashboard', ['snapshot' => $first->id]))
+            ->assertOk()
+            ->assertSee('Saldo per 8 Des 2026')
+            ->assertDontSee('Data 8–15 Des 2026');
+    }
+
     public function test_presentation_download_rejects_empty_or_inverted_ranges(): void
     {
         $this->publish('2026-12', '2026-12-10', '200.00');
@@ -159,6 +175,14 @@ class BalancePerDateAndPresentationTest extends TestCase
         $this->assertStringContainsString('+Rp 400', $slides[4]);
         $this->assertStringNotContainsString('drawingml/2006/chart', $slides[4]);
         $this->assertStringContainsString('Dasar penyusunan laporan', $slides[5]);
+
+        foreach ([$slides[4], $slides[5]] as $slide) {
+            $xml = simplexml_load_string($slide);
+            $xml->registerXPathNamespace('p', 'http://schemas.openxmlformats.org/presentationml/2006/main');
+            $xml->registerXPathNamespace('a', 'http://schemas.openxmlformats.org/drawingml/2006/main');
+            $this->assertSame([], $xml->xpath('//p:txBody/a:bodyPr[not(@wrap="none")]'), 'The generator owns the line breaks in fixed slide layouts.');
+        }
+        $this->assertStringContainsString('<a:lnSpc><a:spcPts', $slides[5], 'Methodology uses a fixed baseline spacing across renderers.');
     }
 
     /**

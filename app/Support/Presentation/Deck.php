@@ -479,8 +479,9 @@ final class Deck
                     : ($style['colors'][$r][$c] ?? Palette::INK);
                 $cellSize = $isHeader ? ($style['headerSize'] ?? Type::SMALL) : $size;
                 $bold = $isHeader || ! empty($style['bold'][$r][$c]);
-                if (! empty($style['fit'])) {
-                    $cellSize = Measure::fit($value, $columnWidths[$c] - 0.16, $cellSize, 11 / $cellSize, $bold);
+                $fit = ! empty($style['fit']);
+                if ($fit) {
+                    $cellSize = Measure::fit($value, $columnWidths[$c] - 0.16, $cellSize, 0.0, $bold);
                 }
                 $run = $this->run((string) $value, [
                     'size' => $cellSize,
@@ -493,7 +494,7 @@ final class Deck
                 $topBorder = $style['borders'][$r] ?? null;
                 $bottom = $style['bottoms'][$r] ?? $style['bottom'][$r] ?? null;
 
-                $body .= '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="'.$align.'"/>'.$run.'</a:p></a:txBody>'
+                $body .= '<a:tc><a:txBody><a:bodyPr'.($fit ? ' wrap="none"' : '').'/><a:lstStyle/><a:p><a:pPr algn="'.$align.'"/>'.$run.'</a:p></a:txBody>'
                     .'<a:tcPr marL="'.($style['padLeft'][$c] ?? 60960).'" marR="'.($style['padRight'][$c] ?? 60960).'" marT="0" marB="0" anchor="ctr">'
                     .'<a:lnL w="0"><a:noFill/></a:lnL><a:lnR w="0"><a:noFill/></a:lnR>'
                     .($topBorder === null ? '<a:lnT w="0"><a:noFill/></a:lnT>' : '<a:lnT w="'.(int) round(($topBorder['w'] ?? 1) * 12700).'"><a:solidFill><a:srgbClr val="'.$topBorder['color'].'"/></a:solidFill></a:lnT>')
@@ -691,9 +692,11 @@ final class Deck
     {
         $xml = '';
         $first = true;
-        $line = isset($style['lineSpacing'])
-            ? '<a:lnSpc><a:spcPct val="'.(int) round($style['lineSpacing'] * 1000).'"/></a:lnSpc>'
-            : '';
+        $line = match (true) {
+            isset($style['linePoints']) => '<a:lnSpc><a:spcPts val="'.(int) round($style['linePoints'] * 100).'"/></a:lnSpc>',
+            isset($style['lineSpacing']) => '<a:lnSpc><a:spcPct val="'.(int) round($style['lineSpacing'] * 1000).'"/></a:lnSpc>',
+            default => '',
+        };
         $after = isset($style['spacingAfter']) ? '<a:spcAft><a:spcPts val="'.(int) round($style['spacingAfter'] * 100).'"/></a:spcAft>' : '';
 
         foreach (is_string($paragraphs) ? [$paragraphs] : $paragraphs as $paragraph) {
