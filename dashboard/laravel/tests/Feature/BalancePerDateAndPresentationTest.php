@@ -126,19 +126,14 @@ class BalancePerDateAndPresentationTest extends TestCase
         }
         $this->assertSame('image/jpeg', $defaults['jpg'] ?? null);
         $this->assertSame('image/png', $defaults['png'] ?? null);
-        $this->assertSame('application/x-fontdata', $defaults['fntdata'] ?? null);
-        $this->assertStringContainsString('<p:embeddedFontLst>', $zip->getFromName('ppt/presentation.xml'));
-        foreach (['Regular', 'Bold'] as $face) {
-            $eot = $zip->getFromName("ppt/fonts/PlusJakartaSans-{$face}.fntdata");
-            $this->assertNotFalse($eot);
-            $this->assertSame(strlen($eot), unpack('V', $eot)[1]);
-            $fontLength = unpack('V', $eot, 4)[1];
-            $this->assertSame(file_get_contents(resource_path("pptx/fonts/PlusJakartaSans-{$face}.ttf")), substr($eot, -$fontLength));
-        }
-        $chart = $zip->getFromName('ppt/charts/chart1.xml');
-        $this->assertStringContainsString('<c:externalData r:id="rId1">', $chart);
-        $this->assertSame(2, substr_count($chart, '<c:valAx>'), 'Scatter uses two numeric axes for real date intervals');
-        $this->assertNotFalse($zip->getFromName('ppt/embeddings/Microsoft_Excel_Sheet1.xlsx'));
+        // Arial is a system font everywhere; embedding a different face under its name
+        // made viewers that honour embedded fonts lay text out wider than measured.
+        $this->assertStringNotContainsString('<p:embeddedFontLst>', $zip->getFromName('ppt/presentation.xml'));
+        $this->assertFalse($zip->getFromName('ppt/fonts/PlusJakartaSans-Regular.fntdata'));
+        // Trend lines are drawn from plain shapes: native chart parts made Apple
+        // Quick Look paint the trend slide's cards onto later slides.
+        $this->assertFalse($zip->getFromName('ppt/charts/chart1.xml'));
+        $this->assertFalse($zip->getFromName('ppt/embeddings/Microsoft_Excel_Sheet1.xlsx'));
         $zip->close();
     }
 
@@ -200,17 +195,24 @@ class BalancePerDateAndPresentationTest extends TestCase
         $this->assertStringContainsString('Rp 400', $slides[1]);
         // One balance date still gets the V8 chart panel, plotted on the period axis.
         $this->assertStringContainsString('Tren terbentuk setelah snapshot berikutnya', $slides[2]);
-        $this->assertStringContainsString('drawingml/2006/chart', $slides[2]);
+        $this->assertStringNotContainsString('drawingml/2006/chart', $slides[2]);
+        $this->assertStringContainsString('<a:t>01 Des</a:t>', $slides[2], 'Date axis spans the selected period.');
         $this->assertStringContainsString('Riwayat saldo BK', $slides[3]);
-        $this->assertStringContainsString('Rekonsiliasi saldo anggaran BK', $slides[4]);
+        $this->assertStringContainsString('Komposisi grup BK', $slides[4]);
         $this->assertStringContainsString('Grup Alfa', $slides[4]);
         $this->assertStringContainsString('Grup Beta', $slides[4]);
         $this->assertStringContainsString('Grup Kosong', $slides[4]);
-        $this->assertStringContainsString('Dua grup dengan kontribusi setara.', $slides[4]);
+        $this->assertStringContainsString('Dua grup teratas masing-masing', $slides[4]);
         $this->assertStringContainsString('Selisih rekonsiliasi', $slides[4]);
         $this->assertStringContainsString('+Rp 400', $slides[4]);
         $this->assertStringNotContainsString('drawingml/2006/chart', $slides[4]);
         $this->assertStringContainsString('Dasar penyusunan laporan', $slides[5]);
+
+        // iOS Quick Look caches shapes by id; repeating ids across slides made it paint
+        // an earlier slide's shape over a later one.
+        preg_match_all('/<p:cNvPr id="(\d+)"/', implode('', $slides), $ids);
+        $shapeIds = array_values(array_filter($ids[1], static fn (string $id): bool => $id !== '1'));
+        $this->assertSame(count($shapeIds), count(array_unique($shapeIds)), 'Shape ids are unique across the deck.');
 
         foreach ([$slides[4], $slides[5]] as $slide) {
             $xml = simplexml_load_string($slide);
@@ -233,7 +235,7 @@ class BalancePerDateAndPresentationTest extends TestCase
 
         // No budget groups here, so BK contributes trend + history only.
         $this->assertCount(5, $slides, 'sampul, ringkasan, tren, riwayat, catatan');
-        $this->assertStringContainsString('Belum ada saldo terbit pada rentang ini', $slides[1]);
+        $this->assertStringContainsString('BT belum memiliki saldo terbit pada rentang ini', $slides[1]);
         $this->assertStringNotContainsString('Tren saldo BT', implode(' ', $slides));
         $this->assertStringNotContainsString('Riwayat saldo BT', implode(' ', $slides));
     }
@@ -261,7 +263,7 @@ class BalancePerDateAndPresentationTest extends TestCase
         $this->assertStringContainsString('C62828', $ranking);
         $this->assertStringContainsString('pengembangan jaringan', $ranking);
         $this->assertStringContainsString('Unit 14', $ranking);
-        $this->assertGreaterThan(1, substr_count($ranking, '<a:t>Rekonsiliasi saldo anggaran BK</a:t>'));
+        $this->assertGreaterThan(1, substr_count($ranking, '<a:t>Komposisi grup BK</a:t>'));
     }
 
     public function test_v8_reports_missing_allocation_and_preserves_large_rupiah_digits(): void
@@ -270,7 +272,7 @@ class BalancePerDateAndPresentationTest extends TestCase
         $snapshot->newQuery()->whereKey($snapshot->id)->update(['parent_total' => null]);
 
         $slides = $this->exportSlides(['dari' => '2026-12-01', 'sampai' => '2026-12-31', 'kategori' => ['BK']]);
-        $this->assertStringContainsString('Alokasi belum tersedia', $slides[1]);
+        $this->assertStringContainsString('Alokasi BK belum tersedia pada snapshot terbaru', $slides[1]);
         $this->assertStringContainsString('Rp 1.234.567.890.123.456', $slides[1]);
         $this->assertSame('Rp 987.654.321.098.765.432', Money::rupiah('987654321098765432.49'));
         $this->assertSame('−Rp 987.654.321.098.765.433', Money::rupiah('-987654321098765432.50'));
