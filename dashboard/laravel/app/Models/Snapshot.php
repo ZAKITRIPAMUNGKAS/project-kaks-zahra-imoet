@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class Snapshot extends Model
 {
@@ -76,6 +77,16 @@ class Snapshot extends Model
     public function versionLabel(): string
     {
         return 'v'.str_pad((string) $this->version_number, 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * The date this balance describes: the EFS effective date, or the publish day for older rows.
+     */
+    public function balanceDate(): ?Carbon
+    {
+        $date = $this->effective_on ?? $this->published_at;
+
+        return $date === null ? null : Carbon::parse($date->toDateString());
     }
 
     public function dateVersionLabel(): string

@@ -56,6 +56,10 @@
             <x-icon name="history" />
             <span>Riwayat</span>
           </a>
+          <a class="serap-nav-link" href="{{ route('presentation') }}" @if(request()->routeIs('presentation*')) aria-current="page" @endif>
+            <x-icon name="presentation" />
+            <span>Presentasi</span>
+          </a>
           @if(auth()->user()->isAdmin())
           <a class="serap-nav-link" href="{{ route('import.efs') }}" @if(request()->routeIs('import.*')) aria-current="page" @endif>
             <x-icon name="upload" />
