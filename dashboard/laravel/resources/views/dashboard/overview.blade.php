@@ -39,6 +39,13 @@
     }
   }
 
+  $daily = $frequency === 'harian';
+  $pointLabel = static function ($entry, string $format) use ($daily, $periodLabel): string {
+    if (! $daily) { return $periodLabel($entry->period, $format); }
+    $dateFormat = ['M Y' => 'd M Y', 'M' => 'd M', 'Y' => 'Y'][$format] ?? $format;
+    return $entry->balanceDate()->locale('id')->translatedFormat($dateFormat);
+  };
+
   // Trend: plot in a 0..100 box; dots, axis labels are HTML so they never stretch.
   $points = [];
   $yTicks = [];
@@ -91,7 +98,10 @@
   }
 
   // Insight: derived only from the contract values and the trend.
-  $categoryPct = $percent($categoryChanges[$category] ?? null);
+  $categoryPct = $daily ? $deltaPct : $percent($categoryChanges[$category] ?? null);
+  $comparedTo = $daily
+    ? ($delta !== null ? 'tanggal terbit sebelumnya ('.$pointLabel($previous, 'M Y').')' : null)
+    : ($categoryPct ? 'bulan sebelumnya' : 'periode terbit sebelumnya');
   $insightHeadline = $categoryPct['text'] ?? ($delta !== null ? $money($delta) : '—');
   $insightVerb = $delta === null ? null : [1 => 'meningkat', -1 => 'menurun', 0 => 'tidak berubah'][bccomp($delta, '0', 2)];
   $categoryUrl = static fn (string $key) => route('dashboard', (
@@ -102,7 +112,10 @@
 <div class="serap-overview">
   <section class="serap-balances" aria-label="Saldo per kategori">
     @foreach($categoryTotals as $key => $amount)
-      @php $pill = $percent($categoryChanges[$key] ?? null); @endphp
+      @php
+        $pill = $percent($categoryChanges[$key] ?? null);
+        $coverage = $categoryCoverage->get($key);
+      @endphp
       <a class="serap-balance panel" href="{{ $categoryUrl($key) }}" @if($category === $key) aria-current="true" @endif>
         <span class="serap-balance-label">
           <img class="serap-balance-icon" src="{{ asset('images/figcraft/ikon-'.strtolower($key).'.png') }}" width="34" height="34" alt="">
@@ -117,7 +130,20 @@
               <span class="serap-delta serap-delta-{{ $pill['dir'] }}">{{ $pill['text'] }}</span>
               <span>vs. periode sebelumnya</span>
             @else
-              <span>Belum ada pembanding bulanan</span>
+              @php
+                $first = $coverage['first'];
+                $asOf = $coverage['asOf'];
+              @endphp
+              @if($asOf === null)
+                <span>{{ $periodLabel($coverage['period']) }}</span>
+              @elseif($first->isSameDay($asOf))
+                <span>Saldo per {{ $asOf->locale('id')->translatedFormat('j M Y') }}</span>
+              @else
+                @php
+                  $startFormat = $first->isSameMonth($asOf) ? 'j' : ($first->isSameYear($asOf) ? 'j M' : 'j M Y');
+                @endphp
+                <span>Data {{ $first->locale('id')->translatedFormat($startFormat) }}–{{ $asOf->locale('id')->translatedFormat('j M Y') }}</span>
+              @endif
             @endif
           </span>
         @endif
@@ -129,12 +155,12 @@
     <section class="panel serap-chart serap-trend-card">
       @include('dashboard.chart-info', ['label' => 'tren saldo', 'description' => 'Grafik menggunakan saldo akhir setiap periode yang diterbitkan.'])
       <h2>Tren saldo {{ $category }}</h2>
-      <p>Perbandingan saldo hingga 6 periode terbit terakhir.</p>
+      <p>{{ $daily ? 'Saldo pada hingga 8 tanggal terbit terakhir.' : 'Perbandingan saldo hingga 6 periode terbit terakhir.' }}</p>
       @if($points)
         <figure class="serap-trend">
           <div class="serap-trend-tip" aria-live="polite">
             <strong class="numeric">{{ $money($current->total_balance) }}</strong>
-            @if($deltaPct)<span class="serap-tip-{{ $deltaPct['dir'] }}">{{ $deltaPct['text'] }} dari {{ $periodLabel($previous->period, 'M Y') }}</span>@else<span>{{ $periodLabel($current->period, 'M Y') }}</span>@endif
+            @if($deltaPct)<span class="serap-tip-{{ $deltaPct['dir'] }}">{{ $deltaPct['text'] }} dari {{ $pointLabel($previous, 'M Y') }}</span>@else<span>{{ $pointLabel($current, 'M Y') }}</span>@endif
           </div>
           <div class="serap-trend-plot" role="group" aria-label="Tren saldo {{ $category }} per periode">
             @foreach($yTicks as $tick)
@@ -148,13 +174,13 @@
             </svg>
             @foreach($points as $i => $point)
               <button type="button" class="serap-dot" style="left: {{ $point['x'] }}%; top: {{ $point['y'] }}%"
-                data-period="{{ $periodLabel($trend[$i]->period, 'M Y') }}" data-balance="{{ $money($trend[$i]->total_balance) }}"
-                aria-label="{{ $periodLabel($trend[$i]->period, 'M Y') }} · {{ $money($trend[$i]->total_balance) }}"></button>
-              <span class="serap-xtick" style="left: {{ $point['x'] }}%" aria-hidden="true">{{ $periodLabel($trend[$i]->period, 'M') }}<span class="serap-xtick-year"> {{ $periodLabel($trend[$i]->period, 'Y') }}</span></span>
+                data-period="{{ $pointLabel($trend[$i], 'M Y') }}" data-balance="{{ $money($trend[$i]->total_balance) }}"
+                aria-label="{{ $pointLabel($trend[$i], 'M Y') }} · {{ $money($trend[$i]->total_balance) }}"></button>
+              <span class="serap-xtick" style="left: {{ $point['x'] }}%" aria-hidden="true">{{ $pointLabel($trend[$i], 'M') }}<span class="serap-xtick-year"> {{ $pointLabel($trend[$i], 'Y') }}</span></span>
             @endforeach
           </div>
           <figcaption class="sr-only"><ol>
-            @foreach($trend as $entry)<li>{{ $entry->period }}: {{ $money($entry->total_balance) }}</li>@endforeach
+            @foreach($trend as $entry)<li>{{ $pointLabel($entry, 'M Y') }}: {{ $money($entry->total_balance) }}</li>@endforeach
           </ol></figcaption>
         </figure>
       @else
@@ -198,10 +224,10 @@
       <section class="serap-insight" aria-labelledby="serap-insight-title">
         <span class="serap-insight-tag" id="serap-insight-title"><x-icon name="sparkles" />Insight</span>
         <strong class="serap-insight-value numeric">{{ $insightHeadline }}</strong>
-        <p class="serap-insight-lead">Saldo {{ $category }} {{ $insightVerb }} dibandingkan {{ $categoryPct ? 'bulan sebelumnya' : 'periode terbit sebelumnya' }}.</p>
+        <p class="serap-insight-lead">Saldo {{ $category }} {{ $insightVerb }} dibandingkan {{ $comparedTo }}.</p>
         @if($categoryPct || $updatedCount > 0)
           <p class="serap-insight-detail">
-            @if($categoryPct)Selisih {{ $money($delta) }} dari periode terbit sebelumnya.@endif
+            @if($categoryPct)Selisih {{ $money($delta) }} dari {{ $daily ? 'tanggal' : 'periode' }} terbit sebelumnya.@endif
             @if($updatedCount > 0) {{ $updatedCount }} akun berubah setelah jurnal.@endif
           </p>
         @endif

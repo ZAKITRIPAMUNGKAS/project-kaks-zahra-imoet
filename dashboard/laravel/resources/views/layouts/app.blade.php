@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>@yield('title', 'Serap — Pantau sisa anggaran')</title>
 <link rel="icon" type="image/svg+xml" href="{{ asset('images/serap/bni.svg') }}">
@@ -82,7 +82,7 @@
             <span>Akses &amp; peran</span>
           </a>
           <a class="serap-nav-link" href="{{ route('groups.index') }}" @if(request()->routeIs('groups.*')) aria-current="page" @endif>
-            <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+            <x-icon name="layers" />
             <span>Grup anggaran</span>
           </a>
           <a class="serap-nav-link" href="{{ route('activity.index') }}" @if(request()->routeIs('activity.*')) aria-current="page" @endif>
@@ -108,6 +108,49 @@
       </form>
     </div>
   </aside>
+
+  @php
+    $settingsActive = request()->routeIs('mapping.*', 'users.*', 'groups.*', 'activity.*', 'presentation*');
+  @endphp
+  <nav class="serap-tabbar" aria-label="Navigasi cepat">
+    <a class="serap-tab" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+      <x-icon name="layout-grid" /><span>Ringkasan</span>
+    </a>
+    <a class="serap-tab" href="{{ route('data-saldo') }}" @if(request()->routeIs('data-saldo', 'balances.detail')) aria-current="page" @endif>
+      <x-icon name="table-2" /><span>Data saldo</span>
+    </a>
+    <a class="serap-tab" href="{{ route('history') }}" @if(request()->routeIs('history')) aria-current="page" @endif>
+      <x-icon name="history" /><span>Riwayat</span>
+    </a>
+    @if(auth()->user()->isAdmin())
+      <a class="serap-tab" href="{{ route('import.efs') }}" @if(request()->routeIs('import.*')) aria-current="page" @endif>
+        <x-icon name="upload" /><span>Impor</span>
+      </a>
+      <button type="button" class="serap-tab" id="serap-more-toggle" aria-controls="serap-more" aria-expanded="false" @if($settingsActive) data-current="true" @endif>
+        <x-icon name="ellipsis" /><span>Lainnya</span>
+      </button>
+    @else
+      <a class="serap-tab" href="{{ route('presentation') }}" @if(request()->routeIs('presentation*')) aria-current="page" @endif>
+        <x-icon name="presentation" /><span>Presentasi</span>
+      </a>
+    @endif
+  </nav>
+  @if(auth()->user()->isAdmin())
+    <div class="serap-more" id="serap-more" hidden>
+      <div class="serap-more-backdrop" data-more-close></div>
+      <div class="serap-more-sheet" role="dialog" aria-modal="true" aria-labelledby="serap-more-title">
+        <div class="serap-more-head">
+          <p id="serap-more-title">Lainnya</p>
+          <button type="button" class="serap-more-close" data-more-close aria-label="Tutup">&times;</button>
+        </div>
+        <a class="serap-more-link" href="{{ route('presentation') }}" @if(request()->routeIs('presentation*')) aria-current="page" @endif><x-icon name="presentation" /><span>Ekspor presentasi</span><x-icon name="chevron-right" /></a>
+        <a class="serap-more-link" href="{{ route('mapping.index') }}" @if(request()->routeIs('mapping.*')) aria-current="page" @endif><x-icon name="settings" /><span>Parameter</span><x-icon name="chevron-right" /></a>
+        <a class="serap-more-link" href="{{ route('users.index') }}" @if(request()->routeIs('users.*')) aria-current="page" @endif><x-icon name="shield-check" /><span>Akses &amp; peran</span><x-icon name="chevron-right" /></a>
+        <a class="serap-more-link" href="{{ route('groups.index') }}" @if(request()->routeIs('groups.*')) aria-current="page" @endif><x-icon name="layers" /><span>Grup anggaran</span><x-icon name="chevron-right" /></a>
+        <a class="serap-more-link" href="{{ route('activity.index') }}" @if(request()->routeIs('activity.*')) aria-current="page" @endif><x-icon name="clipboard-list" /><span>Log aktivitas</span><x-icon name="chevron-right" /></a>
+      </div>
+    </div>
+  @endif
   @endauth
 
   <div class="workspace">
@@ -177,6 +220,40 @@
       navToggle.focus();
     }
   });
+
+  const moreToggle = document.getElementById('serap-more-toggle');
+  const moreSheet = document.getElementById('serap-more');
+  if (moreToggle && moreSheet) {
+    const mobileNavigation = window.matchMedia('(max-width: 52rem)');
+    const background = document.querySelectorAll('.serap-sidebar, .serap-tabbar, .workspace');
+    const setMore = (open, restoreFocus = true) => {
+      moreSheet.hidden = !open;
+      moreToggle.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('serap-more-open', open);
+      background.forEach((element) => { element.inert = open; });
+      if (open) {
+        moreSheet.querySelector('.serap-more-link')?.focus();
+      } else if (restoreFocus) {
+        moreToggle.focus();
+      }
+    };
+    moreToggle.addEventListener('click', () => setMore(moreSheet.hidden));
+    moreSheet.addEventListener('click', (event) => {
+      if (event.target.closest('[data-more-close]')) {
+        setMore(false);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !moreSheet.hidden) {
+        setMore(false);
+      }
+    });
+    mobileNavigation.addEventListener('change', (event) => {
+      if (!event.matches && !moreSheet.hidden) {
+        setMore(false, false);
+      }
+    });
+  }
 </script>
 @endauth
 <script>

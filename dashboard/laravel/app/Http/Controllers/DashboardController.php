@@ -8,6 +8,7 @@ use App\Models\CategoryState;
 use App\Models\ImportDraft;
 use App\Models\Snapshot;
 use App\Models\SnapshotRow;
+use App\Services\BalanceTimeline;
 use App\Services\ExcelExporter;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, BalanceTimeline $timeline): View
     {
         $category = strtoupper($this->queryString($request, 'category', 'BK'));
         if (! in_array($category, CategoryState::CATEGORIES, true)) {
@@ -35,6 +36,7 @@ class DashboardController extends Controller
         if (! in_array($source, ['efs', 'rekap', 'carried_forward'], true)) {
             $source = '';
         }
+        $frequency = $this->queryString($request, 'freq') === 'harian' ? 'harian' : 'bulanan';
 
         $selectedSnapshot = null;
         if ($snapshotId !== false) {
@@ -78,30 +80,36 @@ class DashboardController extends Controller
 
         $categoryTotals = array_fill_keys(CategoryState::CATEGORIES, null);
         $categoryChanges = $categoryTotals;
+        $categorySnapshots = collect();
         $versions = collect();
         $trend = collect();
         $displayPeriod = $selectedSnapshot?->period ?? $requestedPeriod;
         if ($displayPeriod !== null) {
-            $totals = Snapshot::where('period', $displayPeriod)
-                ->where('is_active', true)->pluck('total_balance', 'category');
-            $categoryTotals = $totals->all() + $categoryTotals;
+            $categorySnapshots = Snapshot::where('period', $displayPeriod)
+                ->where('is_active', true)
+                ->get(['category', 'period', 'total_balance', 'effective_on', 'published_at'])
+                ->keyBy('category');
+            $categoryTotals = $categorySnapshots->pluck('total_balance', 'category')->all() + $categoryTotals;
         }
         if ($requestedPeriod === null) {
             $activeStates = CategoryState::with('activeSnapshot')->get()->keyBy('category');
             foreach (CategoryState::CATEGORIES as $catKey) {
                 $catSnap = $activeStates->get($catKey)?->activeSnapshot;
-                if ($categoryTotals[$catKey] === null && $catSnap !== null) {
-                    $categoryTotals[$catKey] = $catSnap->total_balance;
+                if (! $categorySnapshots->has($catKey) && $catSnap !== null) {
+                    $categorySnapshots->put($catKey, $catSnap);
                 }
             }
         }
+        if ($selectedSnapshot !== null) {
+            $categorySnapshots->put($category, $selectedSnapshot);
+        }
+        $categoryTotals = array_replace($categoryTotals, $categorySnapshots->pluck('total_balance', 'category')->all());
+
         if ($selectedSnapshot !== null) {
             $versions = Snapshot::where('category', $category)
                 ->where('period', $selectedSnapshot->period)
                 ->orderByDesc('version_number')
                 ->get(['id', 'version_number', 'is_active']);
-
-            $categoryTotals[$category] = $selectedSnapshot->total_balance;
 
             if ($selectedSnapshot->period !== 'initial') {
                 $previousPeriod = Carbon::createFromFormat('!Y-m', $selectedSnapshot->period)->subMonth()->format('Y-m');
@@ -117,7 +125,7 @@ class DashboardController extends Controller
                     }
                 }
 
-                $trend = Snapshot::where('category', $category)
+                $monthlyTrend = Snapshot::where('category', $category)
                     ->where('is_active', true)
                     ->where('period', '!=', 'initial')
                     ->where('period', '<', $selectedSnapshot->period)
@@ -127,7 +135,28 @@ class DashboardController extends Controller
                     ->reverse()
                     ->values()
                     ->push($selectedSnapshot);
+                if ($frequency === 'bulanan') {
+                    $trend = $monthlyTrend;
+                }
             }
+        }
+
+        $dailyRows = collect();
+        if ($selectedSnapshot !== null && $selectedSnapshot->balanceDate() !== null) {
+            $selectedDate = $selectedSnapshot->balanceDate()->toDateString();
+            $dated = $timeline->forCategory($category)
+                ->reject(static fn (Snapshot $entry): bool => $entry->balanceDate()->toDateString() >= $selectedDate)
+                ->push($selectedSnapshot)
+                ->values();
+            $changes = $timeline->withChanges($dated);
+
+            if ($frequency === 'harian') {
+                $trend = $dated->slice(-8)->values();
+                $dailyRows = $changes->slice(-8);
+            } else {
+                $dailyRows = $changes->filter(static fn (array $entry): bool => $entry['snapshot']->period === $selectedSnapshot->period);
+            }
+            $dailyRows = $dailyRows->reverse()->values();
         }
 
         $rows = new LengthAwarePaginator(
@@ -175,6 +204,23 @@ class DashboardController extends Controller
             );
         }
 
+        $withoutComparison = $categorySnapshots->filter(static fn (Snapshot $card): bool => $categoryChanges[$card->category] === null);
+        $historyByCategory = $withoutComparison->isEmpty() ? collect() : Snapshot::query()
+            ->whereIn('category', $withoutComparison->keys())
+            ->whereIn('period', $withoutComparison->pluck('period')->unique())
+            ->get(['category', 'period', 'effective_on', 'published_at'])
+            ->groupBy('category');
+        $categoryCoverage = $withoutComparison->map(static function (Snapshot $card) use ($historyByCategory): array {
+            $asOf = $card->balanceDate();
+            $first = $asOf === null ? null : $historyByCategory->get($card->category, collect())
+                ->where('period', $card->period)
+                ->map(static fn (Snapshot $entry) => $entry->balanceDate())
+                ->filter(static fn ($date): bool => $date !== null && $date->lte($asOf))
+                ->min();
+
+            return ['first' => $first ?? $asOf, 'asOf' => $asOf, 'period' => $card->period];
+        });
+
         return view('dashboard.index', [
             'category' => $category,
             'periods' => $periods,
@@ -187,7 +233,10 @@ class DashboardController extends Controller
             'trend' => $trend,
             'versions' => $versions,
             'categoryChanges' => $categoryChanges,
+            'categoryCoverage' => $categoryCoverage,
             'updatedCount' => $updatedCount,
+            'frequency' => $frequency,
+            'dailyRows' => $dailyRows,
         ]);
     }
 
