@@ -8,6 +8,7 @@ use App\Models\CategoryState;
 use App\Models\ImportDraft;
 use App\Models\Snapshot;
 use App\Models\SnapshotRow;
+use App\Services\BalanceTimeline;
 use App\Services\ExcelExporter;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, BalanceTimeline $timeline): View
     {
         $category = strtoupper($this->queryString($request, 'category', 'BK'));
         if (! in_array($category, CategoryState::CATEGORIES, true)) {
@@ -35,6 +36,7 @@ class DashboardController extends Controller
         if (! in_array($source, ['efs', 'rekap', 'carried_forward'], true)) {
             $source = '';
         }
+        $frequency = $this->queryString($request, 'freq') === 'harian' ? 'harian' : 'bulanan';
 
         $selectedSnapshot = null;
         if ($snapshotId !== false) {
@@ -123,7 +125,7 @@ class DashboardController extends Controller
                     }
                 }
 
-                $trend = Snapshot::where('category', $category)
+                $monthlyTrend = Snapshot::where('category', $category)
                     ->where('is_active', true)
                     ->where('period', '!=', 'initial')
                     ->where('period', '<', $selectedSnapshot->period)
@@ -133,7 +135,28 @@ class DashboardController extends Controller
                     ->reverse()
                     ->values()
                     ->push($selectedSnapshot);
+                if ($frequency === 'bulanan') {
+                    $trend = $monthlyTrend;
+                }
             }
+        }
+
+        $dailyRows = collect();
+        if ($selectedSnapshot !== null && $selectedSnapshot->balanceDate() !== null) {
+            $selectedDate = $selectedSnapshot->balanceDate()->toDateString();
+            $dated = $timeline->forCategory($category)
+                ->reject(static fn (Snapshot $entry): bool => $entry->balanceDate()->toDateString() >= $selectedDate)
+                ->push($selectedSnapshot)
+                ->values();
+            $changes = $timeline->withChanges($dated);
+
+            if ($frequency === 'harian') {
+                $trend = $dated->slice(-8)->values();
+                $dailyRows = $changes->slice(-8);
+            } else {
+                $dailyRows = $changes->filter(static fn (array $entry): bool => $entry['snapshot']->period === $selectedSnapshot->period);
+            }
+            $dailyRows = $dailyRows->reverse()->values();
         }
 
         $rows = new LengthAwarePaginator(
@@ -212,6 +235,8 @@ class DashboardController extends Controller
             'categoryChanges' => $categoryChanges,
             'categoryCoverage' => $categoryCoverage,
             'updatedCount' => $updatedCount,
+            'frequency' => $frequency,
+            'dailyRows' => $dailyRows,
         ]);
     }
 

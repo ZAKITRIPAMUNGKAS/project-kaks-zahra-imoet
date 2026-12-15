@@ -65,7 +65,7 @@ class SerapWorkflowTest extends TestCase
             ->assertSee('<select name="snapshot"', false)
             ->assertSee('v02 (Terbit)')
             ->assertSee(route('dashboard', ['category' => 'BK', 'period' => '2026-11']))
-            ->assertSee('2026-10: Rp 10')
+            ->assertSee('Okt 2026: Rp 10')
             ->assertSee('1 akun berubah setelah jurnal.')
             ->assertDontSee('Akun berubah per periode')
             ->assertDontSee('Akun terbit')

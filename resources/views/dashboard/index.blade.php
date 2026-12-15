@@ -7,7 +7,12 @@
   $periodLabel = static fn (string $period, string $format = 'F Y') => $period === 'initial'
     ? 'Rekap awal'
     : \Illuminate\Support\Carbon::createFromFormat('!Y-m', $period)->locale('id')->translatedFormat($format);
-  $filters = array_filter(['q' => $search, 'source' => $source], static fn (string $value) => $value !== '');
+  $filters = array_filter(['q' => $search, 'source' => $source, 'freq' => $frequency === 'harian' ? 'harian' : ''], static fn (string $value) => $value !== '');
+  $rupiah = static function (?string $amount): string {
+    $formatted = \App\Support\Rupiah::format($amount);
+    return str_ends_with($formatted, ',00') ? substr($formatted, 0, -3) : $formatted;
+  };
+  $dateLabel = static fn ($date, string $format = 'd F Y') => $date?->locale('id')->translatedFormat($format) ?? '—';
 @endphp
 
 <header class="page-head serap-head">
@@ -58,13 +63,17 @@
         </label>
         <noscript><button class="button secondary" type="submit">Pilih versi</button></noscript>
       </form>
-      @if($snapshot->period !== 'initial')
+      <form method="GET" action="{{ route('dashboard') }}" class="serap-select-form">
+        <input type="hidden" name="snapshot" value="{{ $snapshot->id }}">
+        @foreach(\Illuminate\Support\Arr::except($filters, 'freq') as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
         <label class="serap-select serap-frequency">
-          <select aria-label="Frekuensi saldo">
-            <option>Bulanan</option>
+          <select name="freq" onchange="this.form.submit()" aria-label="Frekuensi saldo">
+            <option value="bulanan" @selected($frequency === 'bulanan')>Bulanan</option>
+            <option value="harian" @selected($frequency === 'harian')>Per tanggal</option>
           </select>
         </label>
-      @endif
+        <noscript><button class="button secondary" type="submit">Terapkan</button></noscript>
+      </form>
       <div class="serap-export-group">
         <a class="serap-export" href="{{ route('export', $snapshot) }}">
           <x-icon name="download" />
@@ -74,7 +83,9 @@
           <summary aria-label="Opsi saldo tambahan"><x-icon name="ellipsis" /></summary>
           <div class="serap-actions-menu-list">
             <a href="{{ route('history', ['category' => $category]) }}">Riwayat penerbitan</a>
+            <a href="#saldo-tanggal">Saldo per tanggal</a>
             <a href="#data-saldo">Rincian saldo</a>
+            <a href="{{ route('presentation', ['kategori' => [$category]]) }}">Ekspor presentasi (PPT)</a>
           </div>
         </details>
       </div>
@@ -93,6 +104,54 @@
 @endif
 
 @include('dashboard.overview')
+
+@if($dailyRows->isNotEmpty())
+<section id="saldo-tanggal" class="panel ledger" aria-labelledby="saldo-tanggal-title">
+  <header class="section-head">
+    <div>
+      <h2 id="saldo-tanggal-title">Saldo per tanggal</h2>
+      <p class="muted">
+        @if($frequency === 'harian')
+          Saldo {{ $category }} pada {{ $dailyRows->count() }} tanggal terbit terakhir.
+        @else
+          Saldo {{ $category }} setiap tanggal terbit pada {{ $periodLabel($snapshot->period) }}.
+        @endif
+        Tiap tanggal memakai versi terakhirnya.
+      </p>
+    </div>
+    @if($frequency !== 'harian')
+      <a class="button quiet" href="{{ route('dashboard', ['snapshot' => $snapshot->id, 'freq' => 'harian'] + \Illuminate\Support\Arr::except($filters, 'freq')) }}">Lihat tren per tanggal</a>
+    @endif
+  </header>
+  <div class="table-scroller" tabindex="0" role="region" aria-label="Tabel saldo per tanggal">
+    <table class="ledger-table daily-table">
+      <thead>
+        <tr>
+          <th scope="col">Tanggal</th>
+          <th scope="col">Versi</th>
+          <th scope="col" class="numeric">Saldo</th>
+          <th scope="col" class="numeric">Perubahan</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach($dailyRows as $entry)
+          @php
+            $change = $entry['change'];
+            $direction = $change === null ? null : bccomp($change, '0', 2);
+            $changeClass = match ($direction) { null => '', -1 => 'is-down', 0 => 'is-flat', default => 'is-up' };
+          @endphp
+          <tr @if($entry['snapshot']->id === $snapshot->id) aria-current="true" @endif>
+            <td><time datetime="{{ $entry['date']->toDateString() }}">{{ $dateLabel($entry['date']) }}</time></td>
+            <td><a href="{{ route('dashboard', ['snapshot' => $entry['snapshot']->id] + $filters) }}">{{ $entry['snapshot']->versionLabel() }}</a>@if(! $entry['snapshot']->is_active) <span class="pill neutral">Arsip</span>@endif</td>
+            <td class="numeric amount">{{ $rupiah($entry['balance']) }}</td>
+            <td class="numeric daily-change {{ $changeClass }}">{{ $change === null ? '—' : ($direction > 0 ? '+' : '').$rupiah($change) }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endif
 
 <section id="data-saldo" class="panel ledger" aria-labelledby="detail-title">
   <header class="section-head ledger-head">

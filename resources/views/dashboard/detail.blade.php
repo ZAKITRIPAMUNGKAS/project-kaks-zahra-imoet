@@ -42,11 +42,12 @@
 </div>
 
 <div class="account-breakdown">
-  @if($account->metrics)
+  @php $components = collect($account->metrics ?? [])->except('Alokasi'); @endphp
+  @if($components->isNotEmpty())
     <section class="panel" aria-labelledby="komponen-efs">
       <header class="card-head"><h2 id="komponen-efs">Komponen EFS</h2></header>
       <dl class="compare-list">
-        @foreach($account->metrics as $label => $amount)
+        @foreach($components as $label => $amount)
           <div class="compare-row"><dt>{{ $label }}</dt><dd class="numeric">{{ \App\Support\Rupiah::format($amount) }}</dd></div>
         @endforeach
       </dl>

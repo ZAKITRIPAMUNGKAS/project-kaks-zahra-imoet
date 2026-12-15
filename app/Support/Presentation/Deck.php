@@ -180,11 +180,16 @@ final class Deck
      *
      * @param  list<array{at: Carbon, value: float, label: string}>  $points
      * @param  array{x: float, y: float, w: float, h: float}  $box
-     * @param  array{color?: string, weight?: float, min?: float, max?: float, step?: float, numberFormat?: string, dateFormat?: string, emphasisLast?: bool}  $options
+     * A single point is drawn only when `from`/`to` give the date axis a real span, so a
+     * report with one balance date still shows the chart panel instead of a blank half.
+     *
+     * @param  array{color?: string, weight?: float, min?: float, max?: float, step?: float, numberFormat?: string, dateFormat?: string, emphasisLast?: bool, from?: Carbon, to?: Carbon}  $options
      */
     public function trendChart(array $points, array $box, array $options = []): self
     {
-        if (count($points) < 2) {
+        $points = array_values($points);
+        $hasSpan = isset($options['from'], $options['to']) && $options['from']->lt($options['to']);
+        if (count($points) === 0 || (count($points) < 2 && ! $hasSpan)) {
             return $this;
         }
 
@@ -218,12 +223,16 @@ final class Deck
         }
 
         $endpointLabels = '';
-        foreach ([0 => 'b', $lastIndex => 't'] as $index => $position) {
+        foreach ($lastIndex === 0 ? [0 => 't'] : [0 => 'b', $lastIndex => 't'] as $index => $position) {
             $endpointLabels .= '<c:dLbl><c:idx val="'.$index.'"/><c:dLblPos val="'.$position.'"/>'
                 .'<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/></c:dLbl>';
         }
         $firstDay = $serial($points[0]['at']);
         $lastDay = $serial($points[$lastIndex]['at']);
+        if ($hasSpan) {
+            $firstDay = min($firstDay, $serial($options['from']));
+            $lastDay = max($lastDay, $serial($options['to']));
+        }
         $scaling = '<c:scaling><c:orientation val="minMax"/>'
             .(isset($options['max']) ? '<c:max val="'.number_format((float) $options['max'], 2, '.', '').'"/>' : '')
             .(isset($options['min']) ? '<c:min val="'.number_format((float) $options['min'], 2, '.', '').'"/>' : '')

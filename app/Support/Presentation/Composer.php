@@ -23,11 +23,17 @@ final class Composer
 
     private string $period;
 
+    private Carbon $from;
+
+    private Carbon $to;
+
     /** @param array<string, CategoryReport> $reports */
     public function build(Deck $deck, array $reports, Carbon $from, Carbon $to, string $author, Carbon $generatedAt): void
     {
         $this->deck = $deck;
         $this->page = 0;
+        $this->from = $from->copy()->startOfDay();
+        $this->to = $to->copy()->startOfDay();
         $this->period = ($from->year === $to->year ? Money::shortDate($from) : Money::date($from)).' – '.Money::date($to);
 
         $this->cover();
@@ -165,19 +171,20 @@ final class Composer
         $this->hero($left + 0.22, 2.87, $leftW - 0.44, (string) $report->latest->total_balance);
         $this->copy($left + 0.23, 3.92, $leftW - 0.46, 'Per '.Money::date($report->lastDate), 14, Palette::ICE_TEAL);
 
-        if ($report->change === null) {
-            $this->copy($chartX + 0.33, 3.23, $chartW - 0.66, 'Satu tanggal data tersedia', 28, Palette::DEEP_TEAL, true);
-            $this->copy($chartX + 0.33, 3.97, $chartW - 0.66, 'Perubahan saldo memerlukan sedikitnya dua tanggal.', Type::SUBTITLE, Palette::MUTED);
-            $this->footer();
-
-            return;
-        }
+        // One balance date has no change yet, but the slide keeps the V8 layout: the chart
+        // panel plots that single point on the report period's date axis.
+        $single = $report->change === null;
 
         $this->copy($left, 4.67, $leftW, 'Perubahan sepanjang periode', Type::BODY, Palette::MUTED);
-        $delta = Money::signed($report->change);
-        $this->value($left, 4.96, $leftW, $delta, 24, Palette::DEEP_TEAL);
-        $percent = $report->changePercent();
-        $this->copy($left, 5.44, $leftW, $percent === null ? 'Persentase tidak tersedia karena saldo awal Rp 0.' : $percent.' dari saldo awal', 14, Palette::MUTED);
+        if ($single) {
+            $this->value($left, 4.96, $leftW, '—', 24, Palette::DEEP_TEAL);
+            $this->copy($left, 5.44, $leftW, 'Belum ada tanggal pembanding.', 14, Palette::MUTED);
+        } else {
+            $delta = Money::signed($report->change);
+            $this->value($left, 4.96, $leftW, $delta, 24, Palette::DEEP_TEAL);
+            $percent = $report->changePercent();
+            $this->copy($left, 5.44, $leftW, $percent === null ? 'Persentase tidak tersedia karena saldo awal Rp 0.' : $percent.' dari saldo awal', 14, Palette::MUTED);
+        }
 
         $this->deck->rect($chartX, 2.04, $chartW, 4.63, Palette::OFF_WHITE, ['radius' => 0.15]);
         [$min, $max, $step, $unit, $format] = $this->trendScale($report);
@@ -185,14 +192,20 @@ final class Composer
         if ($min > 0 || $max < 0) {
             $this->copy($chartX + 0.27, 2.30, $chartW - 0.54, 'Sumbu saldo tidak mencakup nol', 11, Palette::MUTED, false, 'r');
         }
+        $axisFrom = $single ? $this->from->copy()->min($report->firstDate) : $report->firstDate;
+        $axisTo = $single ? $this->to->copy()->max($report->lastDate) : $report->lastDate;
         $this->deck->trendChart($report->trendPoints(), ['x' => $chartX + 0.18, 'y' => 2.63, 'w' => $chartW - 0.36, 'h' => 3.28], [
             'color' => $accent, 'weight' => 3.5, 'min' => $min, 'max' => $max, 'step' => $step,
-            'numberFormat' => $format, 'unit' => max(1, (int) ceil($report->firstDate->diffInDays($report->lastDate) / 5)),
+            'numberFormat' => $format, 'unit' => max(1, (int) ceil($axisFrom->diffInDays($axisTo) / 5)),
             'emphasisLast' => true,
+            ...($single ? ['from' => $axisFrom, 'to' => $axisTo] : []),
         ]);
 
         $largest = $report->largestStep;
-        if ($largest !== null) {
+        if ($single) {
+            $this->deck->rect($chartX + 0.27, 6.03, 0.055, 0.37, $accent);
+            $this->copy($chartX + 0.43, 6.06, $chartW - 0.69, 'Tren terbentuk setelah snapshot berikutnya', 13, Palette::INK, true);
+        } elseif ($largest !== null) {
             $this->deck->rect($chartX + 0.27, 6.03, 0.055, 0.37, $accent);
             $this->copy($chartX + 0.43, 6.06, $chartW - 0.69, 'Perubahan terbesar  ·  '.Money::signed($largest['amount']).'  ·  '.Money::shortDate($largest['previous']).' – '.Money::shortDate($largest['date']), 13, Palette::INK, true);
         }
