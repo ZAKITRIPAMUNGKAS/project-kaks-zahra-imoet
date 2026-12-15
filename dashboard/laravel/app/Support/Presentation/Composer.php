@@ -23,11 +23,17 @@ final class Composer
 
     private string $period;
 
+    private Carbon $from;
+
+    private Carbon $to;
+
     /** @param array<string, CategoryReport> $reports */
     public function build(Deck $deck, array $reports, Carbon $from, Carbon $to, string $author, Carbon $generatedAt): void
     {
         $this->deck = $deck;
         $this->page = 0;
+        $this->from = $from->copy()->startOfDay();
+        $this->to = $to->copy()->startOfDay();
         $this->period = ($from->year === $to->year ? Money::shortDate($from) : Money::date($from)).' – '.Money::date($to);
 
         $this->cover();
@@ -60,7 +66,10 @@ final class Composer
 
         $this->copy(self::MARGIN, 1.47, 4.80, 'Laporan manajemen  /  SSE', 14, Palette::TEAL_INK, true);
         $headlineWidth = 5.20;
-        $headlineSize = Measure::fit('ANGGARAN SSE', $headlineWidth, Type::COVER, 44 / Type::COVER, true);
+        $headlineSize = min(
+            Measure::fit('LAPORAN SALDO', $headlineWidth, Type::COVER, 0.0, true),
+            Measure::fit('ANGGARAN SSE', $headlineWidth, Type::COVER, 0.0, true),
+        );
         $headlineStyle = Type::style($headlineSize, Palette::DEEP_TEAL, true, ['wrap' => false]);
         $this->deck->text(self::MARGIN, 1.91, $headlineWidth, 0.80, 'LAPORAN SALDO', $headlineStyle);
         $this->deck->text(self::MARGIN, 2.68, $headlineWidth, 0.80, [
@@ -94,7 +103,7 @@ final class Composer
 
         $this->deck->rect($left, 1.88, $panelW, 2.16, Palette::DEEP_TEAL, ['radius' => 0.17]);
         $this->copy($left + 0.27, 2.13, $panelW - 0.54, 'Total saldo tersedia', Type::SUBTITLE, Palette::ICE_TEAL, true);
-        $this->value($left + 0.26, 2.49, $panelW - 0.52, $data === [] ? '—' : Money::rupiah($total), 48, Palette::WHITE, 36);
+        $this->value($left + 0.26, 2.49, $panelW - 0.52, $data === [] ? '—' : Money::rupiah($total), 48, Palette::WHITE);
         $this->copy($left + 0.27, 3.49, $panelW - 0.54, $data === []
             ? 'Belum ada saldo terbit pada rentang ini.'
             : 'Saldo terbaru dari setiap kategori yang memiliki data.', Type::BODY, Palette::ICE_TEAL);
@@ -124,7 +133,7 @@ final class Composer
                 $share = $nonNegative && bccomp($total, '0', 2) > 0 ? Money::share($balance, $total) : null;
                 $this->deck->rect($x, 5.13, 0.10, 0.10, Palette::category($category));
                 $this->copy($x + 0.18, 5.04, $width - 0.18, $category.($share === null ? '' : '  ·  '.$share), 14, Palette::TEAL_INK, true);
-                $this->value($x, 5.35, $width, Money::rupiah($balance), 22, Palette::INK, 14);
+                $this->value($x, 5.35, $width, Money::rupiah($balance), 22, Palette::INK);
                 $this->copy($x, 5.79, $width, 'Per '.Money::date($report->lastDate), 12, Palette::MUTED);
                 $x += $width + self::GUTTER;
             }
@@ -162,19 +171,20 @@ final class Composer
         $this->hero($left + 0.22, 2.87, $leftW - 0.44, (string) $report->latest->total_balance);
         $this->copy($left + 0.23, 3.92, $leftW - 0.46, 'Per '.Money::date($report->lastDate), 14, Palette::ICE_TEAL);
 
-        if ($report->change === null) {
-            $this->copy($chartX + 0.33, 3.23, $chartW - 0.66, 'Satu tanggal data tersedia', 28, Palette::DEEP_TEAL, true);
-            $this->copy($chartX + 0.33, 3.97, $chartW - 0.66, 'Perubahan saldo memerlukan sedikitnya dua tanggal.', Type::SUBTITLE, Palette::MUTED);
-            $this->footer();
-
-            return;
-        }
+        // One balance date has no change yet, but the slide keeps the V8 layout: the chart
+        // panel plots that single point on the report period's date axis.
+        $single = $report->change === null;
 
         $this->copy($left, 4.67, $leftW, 'Perubahan sepanjang periode', Type::BODY, Palette::MUTED);
-        $delta = Money::signed($report->change);
-        $this->value($left, 4.96, $leftW, $delta, 24, Palette::DEEP_TEAL, 15);
-        $percent = $report->changePercent();
-        $this->copy($left, 5.44, $leftW, $percent === null ? 'Persentase tidak tersedia karena saldo awal Rp 0.' : $percent.' dari saldo awal', 14, Palette::MUTED);
+        if ($single) {
+            $this->value($left, 4.96, $leftW, '—', 24, Palette::DEEP_TEAL);
+            $this->copy($left, 5.44, $leftW, 'Belum ada tanggal pembanding.', 14, Palette::MUTED);
+        } else {
+            $delta = Money::signed($report->change);
+            $this->value($left, 4.96, $leftW, $delta, 24, Palette::DEEP_TEAL);
+            $percent = $report->changePercent();
+            $this->copy($left, 5.44, $leftW, $percent === null ? 'Persentase tidak tersedia karena saldo awal Rp 0.' : $percent.' dari saldo awal', 14, Palette::MUTED);
+        }
 
         $this->deck->rect($chartX, 2.04, $chartW, 4.63, Palette::OFF_WHITE, ['radius' => 0.15]);
         [$min, $max, $step, $unit, $format] = $this->trendScale($report);
@@ -182,14 +192,20 @@ final class Composer
         if ($min > 0 || $max < 0) {
             $this->copy($chartX + 0.27, 2.30, $chartW - 0.54, 'Sumbu saldo tidak mencakup nol', 11, Palette::MUTED, false, 'r');
         }
+        $axisFrom = $single ? $this->from->copy()->min($report->firstDate) : $report->firstDate;
+        $axisTo = $single ? $this->to->copy()->max($report->lastDate) : $report->lastDate;
         $this->deck->trendChart($report->trendPoints(), ['x' => $chartX + 0.18, 'y' => 2.63, 'w' => $chartW - 0.36, 'h' => 3.28], [
             'color' => $accent, 'weight' => 3.5, 'min' => $min, 'max' => $max, 'step' => $step,
-            'numberFormat' => $format, 'unit' => max(1, (int) ceil($report->firstDate->diffInDays($report->lastDate) / 5)),
+            'numberFormat' => $format, 'unit' => max(1, (int) ceil($axisFrom->diffInDays($axisTo) / 5)),
             'emphasisLast' => true,
+            ...($single ? ['from' => $axisFrom, 'to' => $axisTo] : []),
         ]);
 
         $largest = $report->largestStep;
-        if ($largest !== null) {
+        if ($single) {
+            $this->deck->rect($chartX + 0.27, 6.03, 0.055, 0.37, $accent);
+            $this->copy($chartX + 0.43, 6.06, $chartW - 0.69, 'Tren terbentuk setelah snapshot berikutnya', 13, Palette::INK, true);
+        } elseif ($largest !== null) {
             $this->deck->rect($chartX + 0.27, 6.03, 0.055, 0.37, $accent);
             $this->copy($chartX + 0.43, 6.06, $chartW - 0.69, 'Perubahan terbesar  ·  '.Money::signed($largest['amount']).'  ·  '.Money::shortDate($largest['previous']).' – '.Money::shortDate($largest['date']), 13, Palette::INK, true);
         }
@@ -247,7 +263,7 @@ final class Composer
         $page = 0;
         foreach ($report->groups as $rank => $group) {
             $lines = Measure::wrap($group['name'], $labelW - 0.46, 13, true);
-            $rowH = max(0.43, count($lines) * 0.216 + 0.14);
+            $rowH = max(0.43, count($lines) * Measure::lineHeight(13, 1.24) + 0.14);
             if ($height + $rowH > ($reconcile ? 3.62 : 4.13) && $height > 0) {
                 $page++;
                 $height = 0;
@@ -288,12 +304,13 @@ final class Composer
             $y = 2.51;
             $this->deck->rect($left, $y, $width, 0.017, Palette::DEEP_TEAL);
             foreach ($rows as [$rank, $group, $lines, $rowH]) {
-                $top = $y + ($rowH - count($lines) * 0.216) / 2;
+                $top = $y + ($rowH - count($lines) * Measure::lineHeight(13, 1.24)) / 2;
                 $isLeader = $rank < $leaders->count();
                 $balance = (float) $group['balance'];
                 $rankLabel = $isLeader && $leaders->count() > 1 ? '=1' : str_pad((string) ($rank + 1), 2, '0', STR_PAD_LEFT);
                 $this->copy($left + 0.01, $top + 0.01, 0.31, $rankLabel, 11, Palette::MUTED, true);
-                $this->deck->text($left + 0.33, $top, $labelW - 0.40, $rowH, $lines, Type::style(13, Palette::INK, $isLeader, ['lineSpacing' => 105]));
+                $this->deck->text($left + 0.33, $top, $labelW - 0.40, $rowH, $lines,
+                    Type::style(13, Palette::INK, $isLeader, ['linePoints' => 13 * 1.24, 'wrap' => false]));
 
                 if ($min < 0) {
                     $this->deck->rect($zero - 0.006, $y, 0.012, $rowH, Palette::BORDER);
@@ -305,7 +322,7 @@ final class Composer
                 }
 
                 $nominal = Money::rupiah($group['balance']);
-                $this->value($left + $labelW + $barW, $y + ($rowH - 0.23) / 2, $nominalW, $nominal, 13, Palette::INK, 11, 'r');
+                $this->value($left + $labelW + $barW, $y + ($rowH - 0.23) / 2, $nominalW, $nominal, 13, Palette::INK, 'r');
                 $this->copy($left + $labelW + $barW + $nominalW, $y + ($rowH - 0.23) / 2, $shareW, $group['share'] ?? '—', 12, Palette::MUTED, false, 'r');
                 $y += $rowH;
                 $this->deck->rect($left, $y, $width, 0.009, Palette::BORDER);
@@ -341,12 +358,12 @@ final class Composer
 
         $this->deck->rect($x, 1.88, $w, 4.87, Palette::ICE_TEAL, ['radius' => 0.16]);
         $this->copy($inner, 2.12, $innerW, 'Total saldo kategori', 14, Palette::TEAL_INK, true);
-        $this->value($inner, 2.43, $innerW, Money::rupiah($report->latest->total_balance), 23, Palette::DEEP_TEAL, 14);
+        $this->value($inner, 2.43, $innerW, Money::rupiah($report->latest->total_balance), 23, Palette::DEEP_TEAL);
         $this->copy($inner, 3.04, $innerW, 'Jumlah saldo rincian grup', 14, Palette::TEAL_INK, true);
-        $this->value($inner, 3.36, $innerW, Money::rupiah($report->groupsTotal), 23, Palette::DEEP_TEAL, 14);
+        $this->value($inner, 3.36, $innerW, Money::rupiah($report->groupsTotal), 23, Palette::DEEP_TEAL);
         $this->deck->rect($inner, 3.92, $innerW, 0.012, Palette::SOFT_TEAL);
         $this->copy($inner, 4.10, $innerW, 'Selisih rekonsiliasi', 14, Palette::TEAL_INK, true);
-        $this->value($inner, 4.44, $innerW, $delta, 26, Palette::NEGATIVE, 15);
+        $this->value($inner, 4.44, $innerW, $delta, 26, Palette::NEGATIVE);
         $this->copy($inner, 5.00, $innerW, 'Jumlah rincian grup dikurangi total kategori.', 13, Palette::INK);
         $topShare = $leader['share'] === null ? 'Porsi grup tidak tersedia saat total saldo nol.'
             : ($report->hasTiedLeaders() ? 'Porsi masing-masing grup teratas ' : 'Porsi grup terbesar ').$leader['share'].' dari total saldo kategori.';
@@ -359,13 +376,13 @@ final class Composer
         $photoX = $this->column(7);
         $this->photo('tower-shafts.jpg', $photoX, 0.43, self::W - $photoX - self::MARGIN, 6.32, 1.10, 2.02, 0.28, 0.83);
         $this->copy(self::MARGIN, 0.45, $this->span(7), 'Catatan dan metodologi', 13, Palette::TEAL_INK, true);
-        $this->copy(self::MARGIN, 0.85, $this->span(7), 'Dasar penyusunan laporan', 34, Palette::DEEP_TEAL, true);
+        $this->value(self::MARGIN, 0.85, $this->span(7), 'Dasar penyusunan laporan', 34, Palette::DEEP_TEAL);
         $notes = [
-            ['Sumber data', 'Saldo berasal dari snapshot terbit di SERAP, berdasarkan tanggal efektif dan setelah jurnal manual.'],
-            ['Tanggal dan versi', 'Satu snapshot digunakan per tanggal efektif. SERAP memilih periode dan versi terbaru untuk tanggal yang sama.'],
-            ['Perubahan saldo', 'Selisih dihitung terhadap tanggal sebelumnya. Persentase menggunakan nilai absolut saldo pembanding.'],
-            ['Rincian dan rekonsiliasi', 'Rincian mengikuti pemetaan grup. Selisih menunjukkan jumlah saldo grup dikurangi total saldo kategori.'],
-            ['Ketersediaan data', 'Kategori tanpa snapshot dicatat pada ringkasan. Alokasi yang belum tersedia ditampilkan sebagai informasi terpisah.'],
+            ['Sumber data', 'Saldo setelah jurnal manual diambil dari snapshot yang terbit di SERAP.'],
+            ['Tanggal dan versi', 'Untuk tiap tanggal efektif, SERAP memakai periode dan versi terbaru.'],
+            ['Perubahan saldo', 'Selisih dibandingkan dengan tanggal sebelumnya. Persentase memakai saldo pembanding absolut.'],
+            ['Rincian dan rekonsiliasi', 'Selisih adalah jumlah saldo grup dikurangi total saldo kategori.'],
+            ['Ketersediaan data', 'Ringkasan mencatat kategori tanpa snapshot dan alokasi yang belum tersedia.'],
         ];
         $y = 1.80;
         foreach ($notes as $index => [$title, $body]) {
@@ -382,7 +399,7 @@ final class Composer
     {
         $this->newSlide();
         $this->copy(self::MARGIN, 0.43, $this->span(8), $eyebrow, 13, Palette::TEAL_INK, true);
-        $this->copy(self::MARGIN, 0.78, $this->span(8), $title, Type::SECTION, Palette::DEEP_TEAL, true);
+        $this->value(self::MARGIN, 0.78, $this->span(8), $title, Type::SECTION, Palette::DEEP_TEAL);
         $this->copy(self::MARGIN, 1.48, $this->span(8), $context, 14, Palette::MUTED);
     }
 
@@ -410,23 +427,27 @@ final class Composer
     private function copy(float $x, float $y, float $w, string $text, float $size, string $color, bool $bold = false, string $align = 'l'): float
     {
         $lines = Measure::wrap($text, $w * 0.94, $size, $bold);
-        $h = count($lines) * Measure::lineHeight($size, 1.22);
-        $this->deck->text($x, $y, $w, $h + 0.06, $lines, Type::style($size, $color, $bold, ['lineSpacing' => 108, 'align' => $align]));
+        $linePoints = $size * 1.26;
+        $h = count($lines) * $linePoints / 72;
+        $this->deck->text($x, $y, $w, $h + 0.06, $lines, Type::style($size, $color, $bold, [
+            'linePoints' => $linePoints, 'align' => $align, 'wrap' => false,
+        ]));
 
         return $h;
     }
 
-    private function value(float $x, float $y, float $w, string $text, float $size, string $color, float $min = 11, string $align = 'l'): void
+    private function value(float $x, float $y, float $w, string $text, float $size, string $color, string $align = 'l'): void
     {
-        $size = Measure::fit($text, $w * 0.96, $size, $min / $size, true);
-        $this->deck->text($x, $y, $w, Measure::lineHeight($size, 1.28) + 0.05, $text, Type::style($size, $color, true, ['align' => $align]));
+        $size = Measure::fit($text, $w * 0.96, $size, 0.0, true);
+        $this->deck->text($x, $y, $w, Measure::lineHeight($size, 1.28) + 0.05, $text,
+            Type::style($size, $color, true, ['align' => $align, 'wrap' => false]));
     }
 
     private function hero(float $x, float $y, float $w, string $balance): void
     {
         $full = Money::rupiah($balance);
-        $compact = FontMetrics::width($full, 36, true) > $w * 0.92;
-        $this->value($x, $y, $w, $compact ? Money::compact($balance) : $full, Type::HERO, Palette::WHITE, 36);
+        $compact = FontMetrics::layoutWidth($full, 36, true) > $w * 0.92;
+        $this->value($x, $y, $w, $compact ? Money::compact($balance) : $full, Type::HERO, Palette::WHITE);
         if ($compact) {
             $this->value($x, $y + 0.78, $w, $full, 14, Palette::ICE_TEAL);
         }

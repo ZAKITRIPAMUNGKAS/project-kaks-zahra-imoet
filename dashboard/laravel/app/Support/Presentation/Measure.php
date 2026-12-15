@@ -23,7 +23,7 @@ final class Measure
         // Renderers add a little side bearing and PowerPoint rounds text boxes,
         // so fitting exactly to the box makes the line wrap. Keep 4% slack.
         $target = $maxWidth * 0.96;
-        $width = FontMetrics::width($text, $size, $bold);
+        $width = FontMetrics::layoutWidth($text, $size, $bold);
         if ($width <= $target) {
             return $size;
         }
@@ -53,19 +53,19 @@ final class Measure
 
         foreach (preg_split('/\s+/', trim($text)) ?: [] as $word) {
             $candidate = $current === '' ? $word : $current.' '.$word;
-            if ($current !== '' && FontMetrics::width($candidate, $size, $bold) > $maxWidth) {
+            if ($current !== '' && FontMetrics::layoutWidth($candidate, $size, $bold) > $maxWidth) {
                 $lines[] = $current;
                 $current = '';
             }
 
-            if (FontMetrics::width($word, $size, $bold) <= $maxWidth) {
+            if (FontMetrics::layoutWidth($word, $size, $bold) <= $maxWidth) {
                 $current .= ($current === '' ? '' : ' ').$word;
 
                 continue;
             }
 
             foreach (mb_str_split($word) as $character) {
-                if ($current !== '' && FontMetrics::width($current.$character, $size, $bold) > $maxWidth) {
+                if ($current !== '' && FontMetrics::layoutWidth($current.$character, $size, $bold) > $maxWidth) {
                     $lines[] = $current;
                     $current = '';
                 }
