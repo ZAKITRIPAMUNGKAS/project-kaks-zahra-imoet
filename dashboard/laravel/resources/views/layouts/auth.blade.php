@@ -15,8 +15,8 @@
 <meta name="twitter:description" content="Pantau sisa anggaran BK, BT, dan BL dalam satu ruang kerja.">
 <meta name="twitter:image" content="{{ url('/images/serap/og-preview.jpg') }}">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ asset('css/serap-login.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/serap-motion.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/serap-login.css') }}?v={{ filemtime(public_path('css/serap-login.css')) }}">
+  <link rel="stylesheet" href="{{ asset('css/serap-motion.css') }}?v={{ filemtime(public_path('css/serap-motion.css')) }}">
 </head>
 <body class="auth-body">
   @yield('content')
