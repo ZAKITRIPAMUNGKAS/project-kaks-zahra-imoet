@@ -30,7 +30,7 @@
           <label class="field-label" for="category">Kategori</label>
           <select class="input" id="category" name="category" required>
             @foreach(['BK', 'BT', 'BL'] as $cat)
-              <option value="{{ $cat }}" @selected(old('category', $category) === $cat)>{{ $cat }}</option>
+              <option value="{{ $cat }}" @selected(old('category', $category) === $cat)>{{ $categoryLabel($cat) }}</option>
             @endforeach
           </select>
         </div>
@@ -64,7 +64,7 @@
         @foreach(['BK', 'BT', 'BL'] as $cat)
           @php($st = $states[$cat] ?? null)
           <div class="compare-row">
-            <dt>{{ $cat }}</dt>
+            <dt>{{ $categoryLabel($cat) }}</dt>
             <dd>
               @if($st?->activeMappingVersion)
                 Pemetaan v{{ $st->activeMappingVersion->version_number }}
@@ -99,7 +99,7 @@
           @foreach($drafts as $d)
             <tr>
               <td class="account-code">#{{ $d->id }}</td>
-              <td>{{ $d->category }}</td>
+              <td>{{ $categoryLabel($d->category) }}</td>
               <td>{{ $d->period }}</td>
               <td>{{ $d->source_filename }}</td>
               <td>

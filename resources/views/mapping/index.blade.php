@@ -5,19 +5,19 @@
 @section('content')
 <header class="page-head">
   <div>
-    <h1>Periksa pemetaan · {{ $category }}</h1>
+    <h1>Periksa pemetaan · {{ $categoryLabel($category) }}</h1>
     <p class="muted">Pasangkan Task Number EFS dengan kode rekap, lalu aktifkan versi pemetaan yang akan digunakan.</p>
   </div>
   <div class="page-actions">
     @foreach(['BK', 'BT', 'BL'] as $cat)
-      <a class="button {{ $category === $cat ? 'primary' : 'secondary' }}" href="{{ route('mapping.index', ['category' => $cat]) }}">{{ $cat }}</a>
+      <a class="button {{ $category === $cat ? 'primary' : 'secondary' }}" href="{{ route('mapping.index', ['category' => $cat]) }}">{{ $categoryLabel($cat) }}</a>
     @endforeach
   </div>
 </header>
 
 <div class="split-layout">
   <section class="panel form-panel">
-    <h2>Usulkan versi pemetaan baru ({{ $category }})</h2>
+    <h2>Usulkan versi pemetaan baru · {{ $categoryLabel($category) }}</h2>
     <form method="POST" action="{{ route('mapping.store') }}" class="stack">
       @csrf
       <input type="hidden" name="category" value="{{ $category }}">
@@ -34,7 +34,7 @@
 
   <section class="panel ledger">
     <header class="section-head">
-      <div><h2>Daftar versi pemetaan ({{ $category }})</h2><p class="muted">Hanya satu versi yang aktif per kategori.</p></div>
+      <div><h2>Daftar versi pemetaan · {{ $categoryLabel($category) }}</h2><p class="muted">Hanya satu versi yang aktif per kategori.</p></div>
     </header>
     <div class="table-scroller" tabindex="0">
       <table class="ledger-table">
@@ -76,7 +76,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="5" class="muted" style="text-align: center; padding: 1.5rem;">Belum ada pemetaan untuk {{ $category }}.</td></tr>
+            <tr><td colspan="5" class="muted" style="text-align: center; padding: 1.5rem;">Belum ada pemetaan untuk {{ $categoryLabel($category) }}.</td></tr>
           @endforelse
         </tbody>
       </table>

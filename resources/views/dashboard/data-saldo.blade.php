@@ -6,7 +6,7 @@
 <header class="page-head serap-head">
   <div>
     <h1>Data saldo</h1>
-    <p>Saldo terbit per akun untuk kategori BK, BT, dan BL.</p>
+    <p>Saldo terbit per akun untuk Beban Kantor (BK), Beban Teknologi dan Telekomunikasi (BT), dan Beban Lainnya (BL).</p>
   </div>
   <div class="page-actions serap-controls">
     <form method="GET" action="{{ route('data-saldo') }}" class="row-actions">
@@ -27,7 +27,7 @@
 </header>
 
 <nav class="row-actions" style="margin-bottom: 1rem;" aria-label="Filter kategori">
-  @foreach(['ALL' => 'Semua', 'BK' => 'BK', 'BT' => 'BT', 'BL' => 'BL'] as $key => $label)
+  @foreach(['ALL' => 'Semua', 'BK' => $categoryLabel('BK'), 'BT' => $categoryLabel('BT'), 'BL' => $categoryLabel('BL')] as $key => $label)
     <a class="button {{ $category === $key ? 'primary' : 'secondary' }}" href="{{ route('data-saldo', ['category' => $key, 'q' => $search]) }}" @if($category === $key) aria-current="true" @endif>
       {{ $label }} · {{ $counts[$key] ?? 0 }}
     </a>
@@ -55,7 +55,7 @@
       <tbody>
         @foreach($groupRows as $gr)
           <tr>
-            <td><strong>{{ $gr['category'] }}</strong></td>
+            <td><strong>{{ $categoryLabel($gr['category']) }}</strong></td>
             <td><strong>{{ $gr['name'] }}</strong></td>
             <td>{{ implode(', ', $gr['rekap_codes']) }}</td>
             <td class="numeric amount">Rp {{ number_format((float) $gr['combined_balance'], 2, ',', '.') }}</td>
@@ -95,7 +95,7 @@
             <td class="account-code">{{ $row['rekap_code'] }}@if($row['efs_task_number'] && $row['efs_task_number'] !== $row['rekap_code']) <span class="muted">({{ $row['efs_task_number'] }})</span>@endif</td>
             <td>{{ $row['account_name'] }}</td>
             <td class="numeric amount">Rp {{ number_format((float) $row['balance_after_journal'], 2, ',', '.') }}</td>
-            <td><strong>{{ $row['category'] }}</strong></td>
+            <td><strong>{{ $categoryLabel($row['category']) }}</strong></td>
             <td class="provenance">
               @if($row['source'] === 'efs')
                 EFS setelah jurnal

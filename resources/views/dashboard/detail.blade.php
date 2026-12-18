@@ -7,7 +7,7 @@
 <header class="page-head">
   <div>
     <h1>{{ $account->account_name }}</h1>
-    <p class="muted">{{ $snapshot->category }} · Kode rekap {{ $account->rekap_code }}@if($account->efs_task_number) · Task Number {{ $account->efs_task_number }}@endif</p>
+    <p class="muted">{{ $categoryLabel($snapshot->category) }} · Kode rekap {{ $account->rekap_code }}@if($account->efs_task_number) · Task Number {{ $account->efs_task_number }}@endif</p>
     @if($account->efs_task_name && $account->efs_task_name !== $account->account_name)
       <p class="muted">Nama task EFS: {{ $account->efs_task_name }}</p>
     @endif
@@ -55,7 +55,7 @@
   @endif
 
   <section class="panel ledger" aria-labelledby="riwayat-akun">
-    <header class="section-head"><div><h2 id="riwayat-akun">Riwayat saldo akun</h2><p class="muted">Versi terbit untuk kode {{ $account->rekap_code }} di kategori {{ $snapshot->category }}.</p></div></header>
+    <header class="section-head"><div><h2 id="riwayat-akun">Riwayat saldo akun</h2><p class="muted">Versi terbit untuk kode {{ $account->rekap_code }} di kategori {{ $categoryLabel($snapshot->category) }}.</p></div></header>
     <div class="table-scroller" tabindex="0" aria-label="Riwayat saldo akun">
       <table class="ledger-table">
         <thead><tr><th scope="col">Periode</th><th scope="col">Versi</th><th scope="col" class="numeric">Saldo tersedia</th><th scope="col">Status</th></tr></thead>

@@ -14,7 +14,7 @@
 <section class="workflow" aria-label="Alur impor saldo">
   <header class="page-head">
     <div>
-      <h1>Tinjau saldo {{ $draft->category }}</h1>
+      <h1>Tinjau saldo {{ $categoryLabel($draft->category) }}</h1>
       <p class="muted">
         {{ $draft->period }}
         @if($draft->effective_on) · Tanggal efektif {{ $draft->effective_on->format('d M Y') }} @endif
@@ -56,7 +56,7 @@
     <section class="balance-hero" aria-labelledby="review-balance-title">
       <h2 class="hero-label" id="review-balance-title">Saldo yang akan diterbitkan</h2>
       <p class="hero-amount numeric">Rp {{ number_format((float) $totalPublished, 0, ',', '.') }}</p>
-      <p class="hero-meta">Jumlah rincian {{ $draft->category }} setelah jurnal</p>
+      <p class="hero-meta">Jumlah rincian {{ $categoryLabel($draft->category) }} setelah jurnal</p>
       <p class="hero-detail">
         <x-icon name="file-text" />
         {{ $efsCount }} saldo diperbarui · {{ $carriedCount }} dibawa dari basis

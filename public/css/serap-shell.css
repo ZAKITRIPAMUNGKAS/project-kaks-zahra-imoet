@@ -82,7 +82,7 @@ body.serap-shell .serap-sidebar-brand {
   flex: none;
 }
 body.serap-shell .serap-sidebar-brand:hover { color: #fff; }
-body.serap-shell .serap-logo { display: block; width: 112px; max-width: 100%; height: auto; }
+body.serap-shell .serap-logo { display: block; width: 148px; max-width: 100%; height: auto; }
 body.serap-shell .serap-product {
   display: block;
   margin-top: .75rem;
@@ -93,7 +93,7 @@ body.serap-shell .serap-product {
 }
 body.serap-shell .serap-tagline {
   display: block;
-  margin-top: 3px;
+  margin-top: 8px;
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
@@ -314,7 +314,10 @@ body.serap-shell .serap-donut div { position: absolute; inset: 14%; display: fle
 body.serap-shell .serap-donut strong { max-width: 100%; font-size: clamp(.75rem, 1.16cqw, 1rem); line-height: 1.25; text-align: center; overflow-wrap: anywhere; white-space: normal; }
 body.serap-shell .serap-donut small { color: var(--serap-muted); font-size: 11px; }
 body.serap-shell .serap-mix-list { display: grid; gap: 0; flex: 1; min-width: min(194px, 100%); margin: 0; padding: 0; list-style: none; }
-body.serap-shell .serap-mix-list li { display: grid; grid-template-columns: 10px 1.25rem 2.5rem minmax(0, 1fr); align-items: center; gap: 5px; padding-block: .375rem; font-size: 12px; }
+body.serap-shell .serap-mix-list li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 2px 6px; padding-block: .375rem; font-size: 12px; }
+body.serap-shell .serap-mix-list li > strong { grid-column: 2; line-height: 1.3; }
+body.serap-shell .serap-mix-list li > small { grid-column: 3; text-align: right; }
+body.serap-shell .serap-mix-list li > b { grid-column: 2 / 4; }
 body.serap-shell .serap-mix-list li + li { border-top: 1px solid #efdfca; }
 body.serap-shell .serap-mix-list li > span { width: 10px; height: 10px; border: 1px solid rgb(16 27 41 / .16); border-radius: 50%; }
 body.serap-shell .serap-mix-list small { font-size: inherit; color: var(--serap-muted); }
@@ -617,7 +620,7 @@ body.serap-shell .pagination-status { display: none; }
     background: var(--serap-teal-900);
   }
   body.serap-shell .serap-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 0; }
-  body.serap-shell .serap-logo { width: 65px; }
+  body.serap-shell .serap-logo { width: 104px; }
   body.serap-shell .serap-product { margin: 0; font-size: 16px; }
   body.serap-shell .serap-tagline { display: none; }
   body.serap-shell .serap-sidebar { padding: 8px var(--serap-gutter); column-gap: 12px; }

@@ -28,7 +28,7 @@
       @if($snapshot)
         {{ $periodLabel($snapshot->period) }} · Versi {{ $snapshot->is_active ? 'terbit' : 'arsip' }} {{ $snapshot->versionLabel() }}
       @else
-        Belum ada saldo yang diterbitkan untuk kategori {{ $category }}{{ $displayPeriod ? ' · '.$periodLabel($displayPeriod) : '' }}.
+        Belum ada saldo yang diterbitkan untuk kategori {{ $categoryLabel($category) }}{{ $displayPeriod ? ' · '.$periodLabel($displayPeriod) : '' }}.
       @endif
     </p>
   </div>
@@ -112,9 +112,9 @@
       <h2 id="saldo-tanggal-title">Saldo per tanggal</h2>
       <p class="muted">
         @if($frequency === 'harian')
-          Saldo {{ $category }} pada {{ $dailyRows->count() }} tanggal terbit terakhir.
+          Saldo {{ $categoryLabel($category) }} pada {{ $dailyRows->count() }} tanggal terbit terakhir.
         @else
-          Saldo {{ $category }} setiap tanggal terbit pada {{ $periodLabel($snapshot->period) }}.
+          Saldo {{ $categoryLabel($category) }} setiap tanggal terbit pada {{ $periodLabel($snapshot->period) }}.
         @endif
         Tiap tanggal memakai versi terakhirnya.
       </p>

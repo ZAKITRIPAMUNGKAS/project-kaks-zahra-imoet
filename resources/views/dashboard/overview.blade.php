@@ -119,7 +119,7 @@
       <a class="serap-balance panel" href="{{ $categoryUrl($key) }}" @if($category === $key) aria-current="true" @endif>
         <span class="serap-balance-label">
           <img class="serap-balance-icon" src="{{ asset('images/figcraft/ikon-'.strtolower($key).'.png') }}" width="34" height="34" alt="">
-          Saldo {{ $key }}
+          Saldo {{ $categoryLabel($key) }}
         </span>
         <strong class="serap-balance-value numeric">{{ $money($amount) }}</strong>
         @if($amount === null)
@@ -154,7 +154,7 @@
   <div class="serap-charts">
     <section class="panel serap-chart serap-trend-card">
       @include('dashboard.chart-info', ['label' => 'tren saldo', 'description' => 'Grafik menggunakan saldo akhir setiap periode yang diterbitkan.'])
-      <h2>Tren saldo {{ $category }}</h2>
+      <h2>Tren saldo {{ $categoryLabel($category) }}</h2>
       <p>{{ $daily ? 'Saldo pada hingga 8 tanggal terbit terakhir.' : 'Perbandingan saldo hingga 6 periode terbit terakhir.' }}</p>
       @if($points)
         <figure class="serap-trend">
@@ -162,7 +162,7 @@
             <strong class="numeric">{{ $money($current->total_balance) }}</strong>
             @if($deltaPct)<span class="serap-tip-{{ $deltaPct['dir'] }}">{{ $deltaPct['text'] }} dari {{ $pointLabel($previous, 'M Y') }}</span>@else<span>{{ $pointLabel($current, 'M Y') }}</span>@endif
           </div>
-          <div class="serap-trend-plot" role="group" aria-label="Tren saldo {{ $category }} per periode">
+          <div class="serap-trend-plot" role="group" aria-label="Tren saldo {{ $categoryLabel($category) }} per periode">
             @foreach($yTicks as $tick)
               <span class="serap-ytick" style="top: {{ $tick['y'] }}%">{{ $tick['label'] }}</span>
             @endforeach
@@ -188,7 +188,7 @@
       @endif
     </section>
     <section class="panel serap-chart serap-composition" aria-labelledby="serap-composition-title">
-      @include('dashboard.chart-info', ['label' => 'komposisi saldo', 'description' => 'Porsi BK, BT, dan BL dihitung dari total saldo pada periode terpilih.'])
+      @include('dashboard.chart-info', ['label' => 'komposisi saldo', 'description' => 'Porsi Beban Kantor (BK), Beban Teknologi dan Telekomunikasi (BT), dan Beban Lainnya (BL) dihitung dari total saldo pada periode terpilih.'])
       <h2 id="serap-composition-title">Komposisi saldo</h2>
       <p>Proporsi saldo per kategori.</p>
       <div class="serap-mix">
@@ -197,7 +197,7 @@
         </div>
         <ul class="serap-mix-list">
           @foreach($categoryTotals as $key => $amount)
-            <li><span aria-hidden="true" style="background:{{ $colors[$key] }}"></span><strong>{{ $key }}</strong><small>{{ isset($shares[$key]) ? number_format($shares[$key], 1, ',', '.') . '%' : '—' }}</small><b class="numeric">{{ $money($amount) }}</b></li>
+            <li><span aria-hidden="true" style="background:{{ $colors[$key] }}"></span><strong>{{ $categoryLabel($key) }}</strong><small>{{ isset($shares[$key]) ? number_format($shares[$key], 1, ',', '.') . '%' : '—' }}</small><b class="numeric">{{ $money($amount) }}</b></li>
           @endforeach
         </ul>
       </div>
@@ -224,7 +224,7 @@
       <section class="serap-insight" aria-labelledby="serap-insight-title">
         <span class="serap-insight-tag" id="serap-insight-title"><x-icon name="sparkles" />Insight</span>
         <strong class="serap-insight-value numeric">{{ $insightHeadline }}</strong>
-        <p class="serap-insight-lead">Saldo {{ $category }} {{ $insightVerb }} dibandingkan {{ $comparedTo }}.</p>
+        <p class="serap-insight-lead">Saldo {{ $categoryLabel($category) }} {{ $insightVerb }} dibandingkan {{ $comparedTo }}.</p>
         @if($categoryPct || $updatedCount > 0)
           <p class="serap-insight-detail">
             @if($categoryPct)Selisih {{ $money($delta) }} dari {{ $daily ? 'tanggal' : 'periode' }} terbit sebelumnya.@endif
@@ -233,7 +233,7 @@
         @endif
         <nav class="serap-insight-pages" aria-label="Kategori insight">
           @foreach(array_keys($categoryTotals) as $key)
-            <a href="{{ $categoryUrl($key) }}" aria-label="Insight {{ $key }}" @if($category === $key) aria-current="true" @endif></a>
+            <a href="{{ $categoryUrl($key) }}" aria-label="Insight {{ $categoryLabel($key) }}" @if($category === $key) aria-current="true" @endif></a>
           @endforeach
         </nav>
       </section>
