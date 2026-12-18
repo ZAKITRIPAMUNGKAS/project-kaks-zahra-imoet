@@ -82,7 +82,6 @@ body.serap-shell .serap-sidebar-brand {
   flex: none;
 }
 body.serap-shell .serap-sidebar-brand:hover { color: #fff; }
-body.serap-shell .serap-logo { display: block; width: 148px; max-width: 100%; height: auto; }
 body.serap-shell .serap-product {
   display: block;
   margin-top: .75rem;
@@ -93,7 +92,7 @@ body.serap-shell .serap-product {
 }
 body.serap-shell .serap-tagline {
   display: block;
-  margin-top: 8px;
+  margin-top: 0;
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
@@ -188,18 +187,6 @@ body.serap-shell .workspace {
   min-width: 0;
   min-height: 100vh;
   background: var(--serap-pale);
-}
-body.serap-shell .workspace::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-inline: 0;
-  bottom: 0;
-  aspect-ratio: 3;
-  max-height: 100%;
-  background: url('../images/figcraft/latar-candi.png') center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, #000 40%);
-  pointer-events: none;
 }
 body.serap-shell .serap-breadcrumb {
   display: flex;
@@ -328,7 +315,6 @@ body.serap-shell .serap-summary > * { min-width: 0; }
 body.serap-shell :is(.serap-insight, .panel.serap-composition) {
   background:
     url('../images/figcraft/awan-mega-mendung.png') var(--serap-cloud, right 6px top 6px / min(32%, 130px) auto) no-repeat,
-    url('../images/figcraft/siluet-candi.png') var(--serap-candi, right 5px bottom / min(45%, 230px) auto) no-repeat,
     url('../images/figcraft/insight-art.svg') center / 100% 100% no-repeat,
     #ee700d;
   border: 1px solid #fff3e6;
@@ -336,7 +322,6 @@ body.serap-shell :is(.serap-insight, .panel.serap-composition) {
 }
 body.serap-shell .panel.serap-composition {
   --serap-cloud: right 3.25rem top .45rem / min(20%, 105px) auto;
-  --serap-candi: right .375rem bottom / min(43%, 177px) auto;
   padding-bottom: 2.75rem;
 }
 body.serap-shell .serap-composition.panel > h2 {
@@ -620,9 +605,8 @@ body.serap-shell .pagination-status { display: none; }
     background: var(--serap-teal-900);
   }
   body.serap-shell .serap-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 0; }
-  body.serap-shell .serap-logo { width: 104px; }
   body.serap-shell .serap-product { margin: 0; font-size: 16px; }
-  body.serap-shell .serap-tagline { display: none; }
+  body.serap-shell .serap-tagline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body.serap-shell .serap-sidebar { padding: 8px var(--serap-gutter); column-gap: 12px; }
   body.serap-shell .serap-nav-toggle:not([hidden]) { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .2); border-radius: 8px; color: #fff; cursor: pointer; }
   body.serap-shell .serap-nav-toggle svg { width: 22px; height: 22px; }
@@ -675,7 +659,6 @@ body.serap-shell .pagination-status { display: none; }
 
 @media print {
   body.serap-shell .serap-sidebar, body.serap-shell .serap-breadcrumb { display: none; }
-  body.serap-shell .workspace::before { display: none; }
   body.serap-shell .app { display: block; }
 }
 

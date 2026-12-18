@@ -7,7 +7,6 @@
     <img class="login-contour" src="/images/serap/kontur.png" alt="" aria-hidden="true">
     <div class="login-brand-body">
       <img class="login-logo" src="/images/serap/bni.svg" alt="BNI">
-      <h2 class="login-product"><img class="login-serap-logo" src="/images/serap/serap-logo-light.png" width="600" height="148" alt="Serap"></h2>
       <p class="login-tagline">Pantau sisa anggaran BK, BT, dan BL dalam satu ruang kerja.</p>
       <ul class="login-points">
         <li><x-icon name="check" />Data diperbarui dari ekspor EFS</li>

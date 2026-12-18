@@ -58,7 +58,7 @@
       <table class="ledger-table">
         <thead>
           <tr>
-            <th scope="col">Nama grup</th>
+            <th scope="col">Nama beban</th>
             <th scope="col">Anggaran tergabung</th>
             <th scope="col" class="numeric">Total gabungan</th>
             <th scope="col">Aksi</th>

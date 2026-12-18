@@ -75,9 +75,7 @@ final class Composer
         $this->deck->shape(0, 6.54, 1.80, $H - 6.54, [['m', [0, 0]], ['l', [1.80, $H - 6.54]], ['l', [0, $H - 6.54]], ['z', []]], ['fill' => Palette::ORANGE]);
 
         // Brand row.
-        $this->deck->picture(0.50, 0.52, 1.46, 1.46 * 284 / 1151, self::ASSETS.'serap-logo.png');
-        $this->deck->rect(2.14, 0.48, 0.013, 0.46, Palette::MUTED);
-        $this->deck->text(2.36, 0.50, 2.80, 0.50, [
+        $this->deck->text(0.50, 0.50, 2.80, 0.50, [
             [['SISTEM EVALUASI', []]], [['REALISASI ANGGARAN', []]],
         ], Type::style(Type::LABEL, Palette::MUTED, false, ['linePoints' => 14, 'wrap' => false]));
         $this->deck->picture(self::W - 0.45 - 1.50, 0.42, 1.50, 1.50 * 564 / 1922, self::ASSETS.'bni-logo.png');
@@ -244,7 +242,7 @@ final class Composer
             $this->copy($left, 2.00, $width, $leaderCopy, Type::SUBTITLE, Palette::DEEP_TEAL, true);
 
             $headerY = 2.38;
-            $this->copy($left, $headerY, $labelW, 'Grup anggaran', Type::LABEL, Palette::MUTED, true);
+            $this->copy($left, $headerY, $labelW, 'Nama beban', Type::LABEL, Palette::MUTED, true);
             $this->copy($barX, $headerY, $plotW, $shareBasis ? 'Skala porsi' : 'Skala nominal', Type::LABEL, Palette::MUTED, true);
             $this->copy($left + $labelW + $barW, $headerY, $nominalW, 'Saldo tersedia', Type::LABEL, Palette::MUTED, true, 'r');
             $this->copy($left + $labelW + $barW + $nominalW, $headerY, $shareW, '% total', Type::LABEL, Palette::MUTED, true, 'r');
