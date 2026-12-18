@@ -884,3 +884,6 @@ body.serap-shell .presentation-categories legend { margin-bottom: .5rem; }
 body.serap-shell .presentation-categories label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 600; cursor: pointer; }
 body.serap-shell .presentation-categories input { width: 1.1rem; height: 1.1rem; accent-color: var(--serap-teal-700); }
 body.serap-shell .presentation-outline { margin: .75rem 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+
+/* Negative amounts read red everywhere (marked by the layout script). */
+body.serap-shell .numeric.is-negative, body.serap-shell .numeric.is-negative * { color: #b3261e; }

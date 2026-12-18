@@ -34,6 +34,9 @@ final class Palette
 
     public const NEGATIVE = 'C62828';
 
+    /** Negative amount on the deep-teal panel (contrast ≥ 4.5:1 against DEEP_TEAL). */
+    public const NEGATIVE_ON_DARK = 'FF9E94';
+
     public const POSITIVE = '0F6B4F';
 
     /**

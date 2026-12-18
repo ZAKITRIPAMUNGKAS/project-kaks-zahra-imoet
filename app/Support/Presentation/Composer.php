@@ -298,7 +298,7 @@ final class Composer
         $cards = [
             ['Total saldo kategori', Money::rupiah($report->latest->total_balance), Palette::DEEP_TEAL],
             ['Jumlah rincian grup', Money::rupiah($report->groupsTotal), Palette::DEEP_TEAL],
-            ['Selisih rekonsiliasi', $delta, Palette::NEGATIVE],
+            ['Selisih rekonsiliasi', $delta, Palette::DEEP_TEAL],
         ];
 
         $w = $this->span(4);
@@ -378,6 +378,10 @@ final class Composer
 
     private function value(float $x, float $y, float $w, string $text, float $size, string $color, string $align = 'l', bool $bold = true): void
     {
+        // Negative amounts always read red; on the dark total panel a lighter red keeps the contrast.
+        if (str_starts_with($text, '−') || str_starts_with($text, '-')) {
+            $color = $color === Palette::WHITE ? Palette::NEGATIVE_ON_DARK : Palette::NEGATIVE;
+        }
         $size = Measure::fit($text, $w * 0.96, $size, 0.75, $bold);
         $this->deck->text($x, $y, $w, Measure::lineHeight($size, 1.28) + 0.05, $text,
             Type::style($size, $color, $bold, ['align' => $align, 'wrap' => false]));

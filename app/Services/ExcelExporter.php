@@ -71,7 +71,7 @@ class ExcelExporter
             $lastRow = $rowNum - 1;
             $sheet->getStyle("D2:E{$lastRow}")
                 ->getNumberFormat()
-                ->setFormatCode('#,##0.00');
+                ->setFormatCode('#,##0.00;[Red]-#,##0.00');
             $sheet->getStyle("D2:E{$lastRow}")
                 ->getAlignment()
                 ->setHorizontal(Alignment::HORIZONTAL_RIGHT);
@@ -108,7 +108,7 @@ class ExcelExporter
 
             if ($gRow > 2) {
                 $lastG = $gRow - 1;
-                $groupSheet->getStyle("D2:D{$lastG}")->getNumberFormat()->setFormatCode('#,##0.00');
+                $groupSheet->getStyle("D2:D{$lastG}")->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00');
                 $groupSheet->getStyle("D2:D{$lastG}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
             }
             $groupSheet->freezePane('A2');
@@ -181,7 +181,7 @@ class ExcelExporter
 
             if ($hRow > 2) {
                 $lastH = $hRow - 1;
-                $histSheet->getStyle("D2:{$lastColLetter}{$lastH}")->getNumberFormat()->setFormatCode('#,##0.00');
+                $histSheet->getStyle("D2:{$lastColLetter}{$lastH}")->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00');
                 $histSheet->getStyle("D2:{$lastColLetter}{$lastH}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
             }
             $histSheet->freezePane('D2');

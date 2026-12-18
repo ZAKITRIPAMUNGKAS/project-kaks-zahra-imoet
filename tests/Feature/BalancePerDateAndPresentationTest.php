@@ -249,6 +249,9 @@ class BalancePerDateAndPresentationTest extends TestCase
 
         $slides = $this->exportSlides(['dari' => '2026-12-01', 'sampai' => '2026-12-31', 'kategori' => ['BK']]);
         $this->assertStringContainsString('−Rp 12.000.000', $slides[1]);
+        // Negative amounts are red: light red on the dark total panel, standard red on the category value.
+        $this->assertMatchesRegularExpression('/val="FF9E94"\/>(?:(?!<a:t>).)*<a:t>−Rp 12\.000\.000<\/a:t>/s', $slides[1]);
+        $this->assertMatchesRegularExpression('/val="C62828"\/>(?:(?!<a:t>).)*<a:t>−Rp 12\.000\.000<\/a:t>/s', $slides[1]);
         $ranking = implode(' ', array_slice($slides, 2));
         $this->assertStringContainsString('C62828', $ranking);
         $this->assertStringContainsString('pengembangan', $ranking);
