@@ -9,6 +9,21 @@ class CategoryState extends Model
 {
     public const CATEGORIES = ['BK', 'BT', 'BL'];
 
+    /** Nama lengkap tiap kode kategori untuk tampilan. */
+    public const NAMES = [
+        'BK' => 'Beban Kantor',
+        'BT' => 'Beban Teknologi dan Telekomunikasi',
+        'BL' => 'Beban Lainnya',
+    ];
+
+    /** "Beban Kantor (BK)"; kode yang tidak dikenal dikembalikan apa adanya. */
+    public static function label(?string $code): string
+    {
+        $code = strtoupper((string) $code);
+
+        return isset(self::NAMES[$code]) ? self::NAMES[$code].' ('.$code.')' : $code;
+    }
+
     protected $fillable = [
         'category',
         'active_snapshot_id',

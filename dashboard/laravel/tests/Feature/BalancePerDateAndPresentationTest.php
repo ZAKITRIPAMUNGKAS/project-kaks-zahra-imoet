@@ -108,15 +108,17 @@ class BalancePerDateAndPresentationTest extends TestCase
             $this->assertNotFalse(simplexml_load_string($xml), "slide{$i} harus XML valid");
             $slides[] = $xml;
         }
-        // Cover, executive summary, trend, balance history, closing notes.
+        // The deck carries only the total and the grouping: cover and executive summary.
         // No group-composition slide here because this fixture defines no groups.
-        $this->assertCount(5, $slides, 'sampul, ringkasan, tren saldo, riwayat saldo, catatan');
+        $this->assertCount(2, $slides, 'sampul, ringkasan');
         $text = implode(' ', $slides);
         $this->assertStringContainsString('Laporan Saldo SSE', $text);
         $this->assertStringContainsString('Rp 1.415.212.228', $text);
-        $this->assertStringContainsString('10 Des 2026', $text);
+        $this->assertStringContainsString('14 Des 2026', $text);
         $this->assertStringNotContainsString('28 Nov 2026', $text);
-        $this->assertStringNotContainsString('perubahan terbesar', $text);
+        $this->assertStringNotContainsString('Tren saldo', $text);
+        $this->assertStringNotContainsString('Riwayat saldo', $text);
+        $this->assertStringNotContainsString('Dasar penyusunan laporan', $text);
         $this->assertSame(count($slides), substr_count($zip->getFromName('ppt/presentation.xml'), '<p:sldId '));
         $this->assertSame(count($slides), substr_count($zip->getFromName('[Content_Types].xml'), 'presentationml.slide+xml'));
         $types = simplexml_load_string($zip->getFromName('[Content_Types].xml'));
@@ -130,8 +132,7 @@ class BalancePerDateAndPresentationTest extends TestCase
         // made viewers that honour embedded fonts lay text out wider than measured.
         $this->assertStringNotContainsString('<p:embeddedFontLst>', $zip->getFromName('ppt/presentation.xml'));
         $this->assertFalse($zip->getFromName('ppt/fonts/PlusJakartaSans-Regular.fntdata'));
-        // Trend lines are drawn from plain shapes: native chart parts made Apple
-        // Quick Look paint the trend slide's cards onto later slides.
+        // Native chart parts made Apple Quick Look paint cards onto later slides.
         $this->assertFalse($zip->getFromName('ppt/charts/chart1.xml'));
         $this->assertFalse($zip->getFromName('ppt/embeddings/Microsoft_Excel_Sheet1.xlsx'));
         $zip->close();
@@ -187,26 +188,20 @@ class BalancePerDateAndPresentationTest extends TestCase
 
         $slides = $this->exportSlides(['dari' => '2026-12-01', 'sampai' => '2026-12-31', 'kategori' => ['BK']]);
 
-        $this->assertCount(6, $slides, 'sampul, ringkasan, tren, riwayat, komposisi grup, catatan');
+        $this->assertCount(3, $slides, 'sampul, ringkasan, komposisi grup');
         $this->assertStringContainsString('LAPORAN', $slides[0]);
         $this->assertStringContainsString('Periode laporan', $slides[0]);
         $this->assertStringContainsString('Ringkasan eksekutif', $slides[1]);
         $this->assertStringContainsString('Total saldo tersedia', $slides[1]);
         $this->assertStringContainsString('Rp 400', $slides[1]);
-        // One balance date still gets the V8 chart panel, plotted on the period axis.
-        $this->assertStringContainsString('Tren terbentuk setelah snapshot berikutnya', $slides[2]);
+        $this->assertStringContainsString('Komposisi grup Beban Kantor (BK)', $slides[2]);
+        $this->assertStringContainsString('Grup Alfa', $slides[2]);
+        $this->assertStringContainsString('Grup Beta', $slides[2]);
+        $this->assertStringContainsString('Grup Kosong', $slides[2]);
+        $this->assertStringContainsString('Dua grup teratas masing-masing', $slides[2]);
+        $this->assertStringContainsString('Selisih rekonsiliasi', $slides[2]);
+        $this->assertStringContainsString('+Rp 400', $slides[2]);
         $this->assertStringNotContainsString('drawingml/2006/chart', $slides[2]);
-        $this->assertStringContainsString('<a:t>01 Des</a:t>', $slides[2], 'Date axis spans the selected period.');
-        $this->assertStringContainsString('Riwayat saldo BK', $slides[3]);
-        $this->assertStringContainsString('Komposisi grup BK', $slides[4]);
-        $this->assertStringContainsString('Grup Alfa', $slides[4]);
-        $this->assertStringContainsString('Grup Beta', $slides[4]);
-        $this->assertStringContainsString('Grup Kosong', $slides[4]);
-        $this->assertStringContainsString('Dua grup teratas masing-masing', $slides[4]);
-        $this->assertStringContainsString('Selisih rekonsiliasi', $slides[4]);
-        $this->assertStringContainsString('+Rp 400', $slides[4]);
-        $this->assertStringNotContainsString('drawingml/2006/chart', $slides[4]);
-        $this->assertStringContainsString('Dasar penyusunan laporan', $slides[5]);
 
         // iOS Quick Look caches shapes by id; repeating ids across slides made it paint
         // an earlier slide's shape over a later one.
@@ -214,13 +209,13 @@ class BalancePerDateAndPresentationTest extends TestCase
         $shapeIds = array_values(array_filter($ids[1], static fn (string $id): bool => $id !== '1'));
         $this->assertSame(count($shapeIds), count(array_unique($shapeIds)), 'Shape ids are unique across the deck.');
 
-        foreach ([$slides[4], $slides[5]] as $slide) {
+        foreach ([$slides[1], $slides[2]] as $slide) {
             $xml = simplexml_load_string($slide);
             $xml->registerXPathNamespace('p', 'http://schemas.openxmlformats.org/presentationml/2006/main');
             $xml->registerXPathNamespace('a', 'http://schemas.openxmlformats.org/drawingml/2006/main');
             $this->assertSame([], $xml->xpath('//p:txBody/a:bodyPr[not(@wrap="none")]'), 'The generator owns the line breaks in fixed slide layouts.');
         }
-        $this->assertStringContainsString('<a:lnSpc><a:spcPts', $slides[5], 'Methodology uses a fixed baseline spacing across renderers.');
+        $this->assertStringContainsString('<a:lnSpc><a:spcPts', $slides[1], 'Text uses a fixed baseline spacing across renderers.');
     }
 
     /**
@@ -233,14 +228,13 @@ class BalancePerDateAndPresentationTest extends TestCase
 
         $slides = $this->exportSlides(['dari' => '2026-12-01', 'sampai' => '2026-12-31', 'kategori' => ['BK', 'BT']]);
 
-        // No budget groups here, so BK contributes trend + history only.
-        $this->assertCount(5, $slides, 'sampul, ringkasan, tren, riwayat, catatan');
+        // No budget groups here, so the deck is cover + summary only.
+        $this->assertCount(2, $slides, 'sampul, ringkasan');
         $this->assertStringContainsString('BT belum memiliki saldo terbit pada rentang ini', $slides[1]);
-        $this->assertStringNotContainsString('Tren saldo BT', implode(' ', $slides));
-        $this->assertStringNotContainsString('Riwayat saldo BT', implode(' ', $slides));
+        $this->assertStringNotContainsString('Komposisi grup Beban Teknologi dan Telekomunikasi (BT)', implode(' ', $slides));
     }
 
-    public function test_v8_paginates_history_and_group_ranking_and_keeps_negative_values(): void
+    public function test_v8_paginates_group_ranking_and_keeps_negative_values(): void
     {
         foreach (range(1, 12) as $day) {
             $this->publish('2026-12', sprintf('2026-12-%02d', $day), (string) (-$day * 1000000));
@@ -254,16 +248,13 @@ class BalancePerDateAndPresentationTest extends TestCase
         }
 
         $slides = $this->exportSlides(['dari' => '2026-12-01', 'sampai' => '2026-12-31', 'kategori' => ['BK']]);
-        $this->assertStringContainsString('−Rp 12.000.000', $slides[2]);
-        $this->assertStringContainsString('Perubahan terbesar', $slides[2]);
-        $this->assertStringContainsString('12 Des 2026', $slides[3]);
-        $this->assertStringContainsString('02 Des 2026', $slides[4]);
-        $this->assertStringContainsString('Bagian 2 dari 2', $slides[4]);
-        $ranking = implode(' ', array_slice($slides, 5, -1));
+        $this->assertStringContainsString('−Rp 12.000.000', $slides[1]);
+        $ranking = implode(' ', array_slice($slides, 2));
         $this->assertStringContainsString('C62828', $ranking);
-        $this->assertStringContainsString('pengembangan jaringan', $ranking);
+        $this->assertStringContainsString('pengembangan', $ranking);
+        $this->assertStringContainsString('perbankan', $ranking);
         $this->assertStringContainsString('Unit 14', $ranking);
-        $this->assertGreaterThan(1, substr_count($ranking, '<a:t>Komposisi grup BK</a:t>'));
+        $this->assertGreaterThan(1, substr_count($ranking, '<a:t>Komposisi grup Beban Kantor (BK)</a:t>'));
     }
 
     public function test_v8_reports_missing_allocation_and_preserves_large_rupiah_digits(): void

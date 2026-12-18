@@ -20,7 +20,7 @@
       <label class="field-label" for="category">Kategori</label>
       <select class="input" id="category" name="category" required>
         @foreach(['BK', 'BT', 'BL'] as $cat)
-          <option value="{{ $cat }}" @selected(($rekapUpload['category'] ?? $category) === $cat)>{{ $cat }}</option>
+          <option value="{{ $cat }}" @selected(($rekapUpload['category'] ?? $category) === $cat)>{{ $categoryLabel($cat) }}</option>
         @endforeach
       </select>
     </div>

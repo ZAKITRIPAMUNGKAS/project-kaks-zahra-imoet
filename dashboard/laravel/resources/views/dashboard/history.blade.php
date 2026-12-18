@@ -21,9 +21,9 @@
         <span>Kategori</span>
         <select name="category" onchange="this.form.submit()">
           <option value="ALL" @selected($category === 'ALL')>Semua kategori</option>
-          <option value="BK" @selected($category === 'BK')>BK</option>
-          <option value="BT" @selected($category === 'BT')>BT</option>
-          <option value="BL" @selected($category === 'BL')>BL</option>
+          <option value="BK" @selected($category === 'BK')>{{ $categoryLabel('BK') }}</option>
+          <option value="BT" @selected($category === 'BT')>{{ $categoryLabel('BT') }}</option>
+          <option value="BL" @selected($category === 'BL')>{{ $categoryLabel('BL') }}</option>
         </select>
       </label>
     </form>
@@ -45,7 +45,7 @@
         @forelse($snapshots as $snap)
           <tr>
             <td>{{ $snap->period }}</td>
-            <td><strong>{{ $snap->category }}</strong></td>
+            <td><strong>{{ $categoryLabel($snap->category) }}</strong></td>
             <td class="account-code">{{ $snap->dateVersionLabel() }}</td>
             <td>
               @if($snap->is_active)

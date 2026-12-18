@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>@yield('title', 'Serap — Pantau sisa anggaran')</title>
-<link rel="icon" type="image/svg+xml" href="{{ asset('images/serap/bni.svg') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('android-chrome-192x192.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+<meta name="theme-color" content="#003841">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Serap">
 <meta property="og:description" content="Pantau sisa anggaran BK, BT, dan BL dalam satu ruang kerja.">
@@ -35,8 +39,7 @@
       <x-icon name="menu" />
     </button>
     <a class="serap-sidebar-brand" href="{{ route('dashboard') }}">
-      <img class="serap-logo" src="{{ asset('images/serap/bni.svg') }}" width="128" height="39" alt="BNI">
-      <strong class="serap-product">Serap</strong>
+      <img class="serap-logo" src="{{ asset('images/serap/serap-logo-light.png') }}" width="600" height="148" alt="Serap">
       <span class="serap-tagline">Pantau sisa anggaran</span>
     </a>
 

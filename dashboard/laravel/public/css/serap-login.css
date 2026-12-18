@@ -63,6 +63,7 @@
   max-width: 640px;
 }
 .login-logo { display: block; height: clamp(2.25rem, 4.5vw, 3.75rem); width: auto; }
+.login-serap-logo { display: block; height: clamp(3rem, 6vw, 5rem); width: auto; max-width: 100%; }
 .login-product {
   margin: clamp(1.5rem, 4vh, 3rem) 0 0;
   font-size: clamp(2.5rem, 4.2vw, 4rem);

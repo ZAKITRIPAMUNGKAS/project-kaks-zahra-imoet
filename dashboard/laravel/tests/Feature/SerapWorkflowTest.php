@@ -88,7 +88,7 @@ class SerapWorkflowTest extends TestCase
 
         $this->get(route('dashboard', ['category' => 'BT', 'period' => '2026-11']))
             ->assertOk()
-            ->assertSee('Belum ada saldo yang diterbitkan untuk kategori BT · November 2026.')
+            ->assertSee('Belum ada saldo yang diterbitkan untuk kategori Beban Teknologi dan Telekomunikasi (BT) · November 2026.')
             ->assertSee('Rp 23,45')
             ->assertDontSee('Rp 98,76')
             ->assertDontSee('Ekspor Excel');
