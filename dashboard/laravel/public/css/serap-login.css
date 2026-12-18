@@ -31,13 +31,6 @@
   background: linear-gradient(180deg, #003841 0%, #00525e 50%, #0e7281 100%);
   min-height: 36rem;
 }
-.login-cloud {
-  position: absolute;
-  top: clamp(1.5rem, 5vh, 4rem);
-  right: 6.58%;
-  width: clamp(100px, 14vw, 200px);
-  height: auto;
-}
 .login-contour {
   position: absolute;
   right: 0;
@@ -49,17 +42,9 @@
   opacity: .28;
   pointer-events: none;
 }
-.login-candi {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: auto;
-  display: block;
-}
 .login-brand-body {
   position: relative;
-  padding: clamp(4.5rem, 16vh, 9rem) clamp(1.5rem, 5vw, 4.5rem) clamp(8rem, 15vw, 12rem);
+  padding: clamp(4.5rem, 16vh, 9rem) clamp(1.5rem, 5vw, 4.5rem) clamp(3rem, 8vw, 6rem);
   max-width: 640px;
 }
 .login-logo { display: block; height: clamp(2.25rem, 4.5vw, 3.75rem); width: auto; }
@@ -110,9 +95,7 @@
   justify-content: center;
   align-items: center;
   padding: 3rem clamp(1.5rem, 6vw, 6rem);
-  background:
-    url("/images/serap/latar.webp") right bottom / 100% auto no-repeat,
-    #fbfdfe;
+  background: #fbfdfe;
 }
 .login-form-wrap { width: 100%; max-width: 27rem; }
 .login-title {
@@ -224,8 +207,6 @@ form { margin-top: 24px; }
   .login-product { margin-top: 12px; font-size: 32px; }
   .login-tagline { max-width: 25rem; }
   .login-points { display: none; }
-  .login-cloud { top: 16px; right: 16px; width: 90px; }
-  .login-candi { left: auto; right: 0; width: min(45%, 300px); opacity: .25; }
   .login-panel { padding: 28px 20px; justify-content: flex-start; }
   .login-title { font-size: 27px; line-height: 1.2; }
   .login-sub { font-size: 15px; }

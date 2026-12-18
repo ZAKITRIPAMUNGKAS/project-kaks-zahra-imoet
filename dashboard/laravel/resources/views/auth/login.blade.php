@@ -4,9 +4,7 @@
 @section('content')
 <main class="login">
   <section class="login-brand" aria-label="Tentang Serap">
-    <img class="login-cloud" src="/images/serap/awan.png" alt="" aria-hidden="true">
     <img class="login-contour" src="/images/serap/kontur.png" alt="" aria-hidden="true">
-    <img class="login-candi" src="/images/serap/candi.png" alt="" aria-hidden="true">
     <div class="login-brand-body">
       <img class="login-logo" src="/images/serap/bni.svg" alt="BNI">
       <h2 class="login-product"><img class="login-serap-logo" src="/images/serap/serap-logo-light.png" width="600" height="148" alt="Serap"></h2>

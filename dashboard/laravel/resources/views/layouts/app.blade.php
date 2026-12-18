@@ -291,6 +291,14 @@
     table.classList.add('is-stackable');
   }
 </script>
+<script>
+  // Paint negative amounts red: "Rp −1.234,00", "−Rp 12 jt", "Rp -1.234".
+  for (const amount of document.querySelectorAll('.numeric')) {
+    if (!amount.closest('.serap-insight') && /(^|\s|Rp\s?)[−-]\s?(Rp\s?)?\d/.test(amount.textContent.trim())) {
+      amount.classList.add('is-negative');
+    }
+  }
+</script>
 <div class="serap-progress" id="serap-progress" aria-hidden="true"></div>
 <div class="serap-loader-pill" id="serap-loader" role="status" aria-live="polite" aria-hidden="true">
   <span class="serap-loader-spin" aria-hidden="true"></span>
