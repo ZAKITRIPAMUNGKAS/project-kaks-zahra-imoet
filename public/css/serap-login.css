@@ -48,16 +48,8 @@
   max-width: 640px;
 }
 .login-logo { display: block; height: clamp(2.25rem, 4.5vw, 3.75rem); width: auto; }
-.login-serap-logo { display: block; height: clamp(3rem, 6vw, 5rem); width: auto; max-width: 100%; }
-.login-product {
-  margin: clamp(1.5rem, 4vh, 3rem) 0 0;
-  font-size: clamp(2.5rem, 4.2vw, 4rem);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -.01em;
-}
 .login-tagline {
-  margin: 11px 0 0;
+  margin: clamp(1.25rem, 3vh, 2rem) 0 0;
   max-width: 520px;
   font-size: clamp(1rem, 1.4vw, 1.25rem);
   line-height: 1.5;
@@ -204,7 +196,6 @@ form { margin-top: 24px; }
   .login-brand { min-height: 0; }
   .login-brand-body { padding: 24px; }
   .login-logo { height: 32px; }
-  .login-product { margin-top: 12px; font-size: 32px; }
   .login-tagline { max-width: 25rem; }
   .login-points { display: none; }
   .login-panel { padding: 28px 20px; justify-content: flex-start; }

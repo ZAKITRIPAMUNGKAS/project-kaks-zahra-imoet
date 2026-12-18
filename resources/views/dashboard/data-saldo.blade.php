@@ -47,7 +47,7 @@
       <thead>
         <tr>
           <th scope="col">Kategori</th>
-          <th scope="col">Nama grup</th>
+          <th scope="col">Nama beban</th>
           <th scope="col">Anggaran tergabung</th>
           <th scope="col" class="numeric">Total gabungan</th>
         </tr>
